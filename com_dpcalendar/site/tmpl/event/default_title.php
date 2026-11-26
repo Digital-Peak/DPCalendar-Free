@@ -7,7 +7,7 @@
 
 \defined('_JEXEC') or die();
 
-$url = str_replace(['?tmpl=component', 'tmpl=component'], '', (string) $this->router->getEventRoute($this->event->id, $this->event->catid));
+$url = str_replace(['?tmpl=component', 'tmpl=component'], '', (string)$this->router->getEventRoute($this->event->id, $this->event->catid));
 ?>
 <h<?php echo $this->heading + 1; ?> class="com-dpcalendar-event__title dp-heading">
 	<?php if ($this->input->get('tmpl') == 'component') { ?>

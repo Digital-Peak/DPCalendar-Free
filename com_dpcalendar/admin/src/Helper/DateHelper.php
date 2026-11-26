@@ -91,9 +91,7 @@ class DateHelper
 
 		// Set the flag if the timezone switcher is enabled
 		static $timeZoneSwitcherEnabled = null;
-		if ($timeZoneSwitcherEnabled === null) {
-			$timeZoneSwitcherEnabled = (int)DPCalendarHelper::getComponentParameter('enable_tz_switcher', 0);
-		}
+		$timeZoneSwitcherEnabled ??= (int)DPCalendarHelper::getComponentParameter('enable_tz_switcher', 0);
 
 		// Load the timezone from the session
 		if ($app instanceof CMSWebApplicationInterface && $timeZoneSwitcherEnabled === 1) {

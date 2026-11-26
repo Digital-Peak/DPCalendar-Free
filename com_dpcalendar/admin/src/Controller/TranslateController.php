@@ -19,6 +19,12 @@ class TranslateController extends BaseController
 {
 	public function fetch(): void
 	{
+		if (!$this->checkToken('post', false)) {
+			DPCalendarHelper::sendMessage(Text::_('JINVALID_TOKEN_NOTICE'), true);
+
+			return;
+		}
+
 		// The resource to fetch
 		$resource = $this->input->getCmd('resource', '');
 		if ($resource === '' || $resource === '0') {
@@ -50,6 +56,12 @@ class TranslateController extends BaseController
 
 	public function update(): void
 	{
+		if (!$this->checkToken('post', false)) {
+			DPCalendarHelper::sendMessage(Text::_('JINVALID_TOKEN_NOTICE'), true);
+
+			return;
+		}
+
 		// The resource to update
 		$resource = $this->input->getCmd('resource');
 		if ($resource === '' || $resource === '0') {

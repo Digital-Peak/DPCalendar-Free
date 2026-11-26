@@ -10,6 +10,10 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Model;
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\AfterSendMailEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\BeforeSendMailEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventAfterSaveEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\Component\DPCalendar\Administrator\Mail\MustacheMailTemplate;
 use DigitalPeak\Component\DPCalendar\Administrator\Mail\NotificationMailTrait;
@@ -292,7 +296,7 @@ class EventModel extends AdminModel implements UserFactoryAwareInterface
 		$item = null;
 		if (!empty($pk) && !is_numeric($pk)) {
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = Factory::getApplication()->triggerEvent('onEventFetch', [$pk]);
+			$tmp = $this->getDispatcher()->dispatch('onEventFetch', new EventFetchEvent('onEventFetch', ['eventId' => $pk]))->getArgument('result', []);
 			if (!empty($tmp)) {
 				$item = $tmp[0];
 			}
@@ -501,7 +505,7 @@ class EventModel extends AdminModel implements UserFactoryAwareInterface
 				$result = $db->setQuery('select `key` from #__associations where id = ' . $tmp->id . ' and context = ' . $db->quote('com_dpcalendar.item'))->loadResult();
 				$db->setQuery('delete from #__associations where `key` = ' . $db->quote($result) . ' and context = ' . $db->quote('com_dpcalendar.item'))->execute();
 
-				$query = $db->getQuery(true);
+				$query = $db->createQuery();
 				$query->select('id, start_date, end_date, language')
 					->from('#__dpcalendar_events')
 					->where('original_id IN (' . implode(',', ArrayHelper::toInteger(array_values($data['associations']))) . ')')
@@ -512,7 +516,7 @@ class EventModel extends AdminModel implements UserFactoryAwareInterface
 
 				$associatedEvents = $db->loadObjectList();
 				if ($associatedEvents !== []) {
-					$query        = $db->getQuery(true)->insert('#__associations');
+					$query        = $db->createQuery()->insert('#__associations');
 					$associations = [$tmp->language => $tmp->id];
 					foreach ($associatedEvents as $associatedEvent) {
 						$associations[$associatedEvent->language] = $associatedEvent->id;
@@ -616,7 +620,7 @@ class EventModel extends AdminModel implements UserFactoryAwareInterface
 
 		$event->jcfields = $fields;
 
-		$app->triggerEvent('onDPCalendarEventAfterSave', [$event, $this->getState($this->getName() . '.new')]);
+		$this->getDispatcher()->dispatch('onDPCalendarEventAfterSave', new EventAfterSaveEvent('onDPCalendarEventAfterSave', ['event' => $event, 'isNew' => (bool)$this->getState($this->getName() . '.new')]));
 
 		$this->sendNotificationMail('event.' . ($this->getState($this->getName() . '.new') ? 'create' : 'update'), [$event]);
 
@@ -628,14 +632,15 @@ class EventModel extends AdminModel implements UserFactoryAwareInterface
 		foreach ($this->getTickets($event->id) as $ticket) {
 			$mailer = new MustacheMailTemplate(
 				'event.update.ticket',
-				['events' => [$event], 'ticketLink' => RouteHelper::getTicketRoute($ticket, true)]
+				['events' => [$event], 'ticketLink' => RouteHelper::getTicketRoute($ticket, true)],
+				$this->getDispatcher()
 			);
 			$mailer->setCurrentUser($this->getUserFactory()->loadUserById($ticket->user_id));
 			$mailer->setRecipient($ticket->email);
 
-			$app->triggerEvent('onDPCalendarBeforeSendMail', ['com_dpcalendar.event.save.notify.tickets', $mailer->getMailerInstance(), $ticket]);
+			$this->getDispatcher()->dispatch('onDPCalendarBeforeSendMail', new BeforeSendMailEvent('onDPCalendarBeforeSendMail', ['context' => 'com_dpcalendar.event.save.notify.tickets', 'mailer' => $mailer->getMailerInstance(), 'data' => $ticket]));
 			$mailer->send();
-			$app->triggerEvent('onDPCalendarAfterSendMail', ['com_dpcalendar.event.save.notify.tickets', $mailer->getMailerInstance(), $ticket]);
+			$this->getDispatcher()->dispatch('onDPCalendarAfterSendMail', new AfterSendMailEvent('onDPCalendarAfterSendMail', ['context' => 'com_dpcalendar.event.save.notify.tickets', 'mailer' => $mailer->getMailerInstance(), 'data' => $ticket]));
 		}
 
 		return $success;

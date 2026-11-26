@@ -16,7 +16,7 @@ if (!$app instanceof CMSApplication) {
 	return '';
 }
 
-$icon = basename((string) $displayData['icon']);
+$icon = basename((string)$displayData['icon']);
 $path = JPATH_ROOT . '/templates/' . $app->getTemplate() . '/images/com_dpcalendar/icons/' . $icon . '.svg';
 if (!file_exists($path)) {
 	$path = JPATH_ROOT . '/templates/' . $app->getTemplate() . '/images/icons/' . $icon . '.svg';
@@ -36,17 +36,21 @@ if (!empty($displayData['raw'])) {
 	return;
 }
 
+// Icons without a title are decorative and hidden from assistive technologies
+$title = empty($displayData['title']) ? '' : htmlspecialchars((string)$displayData['title'], ENT_QUOTES, 'UTF-8');
+
 if (array_key_exists($path, Icon::$pathCache) && (!array_key_exists('force', $displayData) || !$displayData['force'])) {
-	$content = '<svg><use href="#dp-icon-' . $icon . '"/></svg>';
+	$content = '<svg' . ($title !== '' ? ' role="img"><title>' . $title . '</title>' : ' aria-hidden="true" focusable="false">')
+		. '<use href="#dp-icon-' . $icon . '"/></svg>';
 } else {
 	Icon::$pathCache[$path] = $path;
 
 	$content = @file_get_contents($path) ?: '';
-	if (!empty($displayData['title'])) {
-		$content = str_replace('><path', '><title>' . $displayData['title'] . '</title><path', $content);
+	if ($title !== '') {
+		$content = str_replace('><path', '><title>' . $title . '</title><path', $content);
 	}
 
-	$content = str_replace('<svg', '<svg id="dp-icon-' . $icon . '"', $content);
+	$content = str_replace('<svg', '<svg id="dp-icon-' . $icon . '"' . ($title !== '' ? ' role="img"' : ' aria-hidden="true" focusable="false"'), $content);
 }
 ?>
-<span class="dp-icon dp-icon_<?php echo $icon; ?>"><?php echo $content; ?></span>
+<span class="dp-icon dp-icon_<?php echo $icon; ?>"<?php echo $title === '' ? ' aria-hidden="true"' : ''; ?>><?php echo $content; ?></span>

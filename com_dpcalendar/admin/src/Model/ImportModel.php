@@ -9,6 +9,8 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Model;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\ThinHTTP\CurlClient;
 use Joomla\CMS\Application\ApplicationHelper;
@@ -28,7 +30,7 @@ class ImportModel extends BaseDatabaseModel
 
 		$input = $app->getInput();
 
-		$tmp       = $app->triggerEvent('onCalendarsFetch');
+		$tmp       = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 		$calendars = array_merge(...(array)$tmp);
 
 		$categoriesModel = $this->bootComponent('categories')->getMVCFactory()->createModel('Categories', 'Administrator', ['ignore_request' => true]);
@@ -46,7 +48,7 @@ class ImportModel extends BaseDatabaseModel
 				continue;
 			}
 
-			$events = $app->triggerEvent('onEventsFetch', [$cal->id, $start, $end, new Registry(['expand' => false])]);
+			$events = $this->getDispatcher()->dispatch('onEventsFetch', new EventsFetchEvent('onEventsFetch', ['calendarId' => $cal->id, 'startDate' => $start, 'endDate' => $end, 'options' => new Registry(['expand' => false])]))->getArgument('result', []);
 			$events = array_merge(...(array)$events);
 			if ($events === []) {
 				$msgs[] = \sprintf(Text::_('COM_DPCALENDAR_N_ITEMS_CREATED'), 0, $cal->title);
@@ -94,9 +96,7 @@ class ImportModel extends BaseDatabaseModel
 
 				$eventData = (array)$event;
 
-				if (!isset($event->locations)) {
-					$event->locations = [];
-				}
+				$event->locations ??= [];
 
 				$eventData['location_ids'] = array_map(static fn ($l) => $l->id, $event->locations);
 

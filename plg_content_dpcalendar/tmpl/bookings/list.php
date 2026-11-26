@@ -37,7 +37,7 @@ $document->loadStyleFile('bookings.css', 'plg_content_dpcalendar');
                 <span class="dp-booking__tickets">
                     <?php foreach ($booking->tickets as $ticket) { ?>
                         <span class="dp-booking__ticket">
-                            <?php echo $ticket->event_title; ?> [
+                            <?php echo htmlspecialchars((string)$ticket->event_title, ENT_QUOTES, 'UTF-8'); ?> [
                             <?php echo $dateHelper->getDateStringFromEvent(
                                 $ticket,
                                 $params->get('event_date_format', 'd.m.Y') ,

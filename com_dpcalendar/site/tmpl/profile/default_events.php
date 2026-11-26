@@ -50,7 +50,7 @@ use Joomla\CMS\Uri\Uri;
 					</a>
 				<?php } ?>
 				<a href="<?php echo $this->router->getEventRoute($event->id, $event->catid); ?>" class="dp-event__link dp-link">
-					<?php echo $event->title; ?>
+					<?php echo $this->escape($event->title); ?>
 				</a>
 				<span class="dp-event__date">
 					<?php $date = $this->dateHelper->getDateStringFromEvent($event, $this->params->get('date_format'), $this->params->get('time_format')); ?>
@@ -70,7 +70,7 @@ use Joomla\CMS\Uri\Uri;
 									data-title="<?php echo $this->escape($location->title); ?>"
 									data-color="<?php echo $event->color; ?>"></span>
 								<a href="<?php echo $this->router->getLocationRoute($location->id); ?>" class="dp-location__url dp-link">
-									<?php echo $location->title; ?>
+									<?php echo $this->escape($location->title); ?>
 								</a>
 							</span>
 						<?php } ?>

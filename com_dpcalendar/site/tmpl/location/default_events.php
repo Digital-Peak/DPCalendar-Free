@@ -25,7 +25,7 @@ if (!$this->params->get('location_show_upcoming_events', 1)) {
 					<span class="dp-event__title_canceled">[<?php echo $this->translate('COM_DPCALENDAR_FIELD_VALUE_CANCELED'); ?>]</span>
 				<?php } ?>
 				<a href="<?php echo $this->router->getEventRoute($event->id, $event->catid); ?>" class="dp-link dp-event__link">
-					<?php echo $event->title; ?>
+					<?php echo $this->escape($event->title); ?>
 				</a>
 				<div class="dp-event__date">
 					<?php echo $this->layoutHelper->renderLayout(
@@ -43,7 +43,7 @@ if (!$this->params->get('location_show_upcoming_events', 1)) {
 								'title' => $this->translate('COM_DPCALENDAR_BOOKING_FIELD_SERIES_LABEL')
 							]
 						); ?>
-						<?php echo nl2br((string) $this->dateHelper->transformRRuleToString($event->rrule, $event->start_date, $event->exdates)); ?>
+						<?php echo nl2br((string)$this->dateHelper->transformRRuleToString($event->rrule, $event->start_date, $event->exdates)); ?>
 					</div>
 				<?php } ?>
 				<?php $this->displayData['event'] = $event; ?>

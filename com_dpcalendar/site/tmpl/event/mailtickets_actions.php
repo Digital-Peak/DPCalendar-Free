@@ -14,7 +14,7 @@ use DigitalPeak\Component\DPCalendar\Administrator\HTML\Block\Icon;
 		<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::OK]); ?>
 		<?php echo $this->translate('COM_DPCALENDAR_VIEW_EVENT_SEND_MAIL_TICKETHOLDERS'); ?>
 	</button>
-	<button type="button" class="dp-button dp-button-action dp-button-senduser" data-task="mailticketsuser" title="<?php echo $this->user->email; ?>">
+	<button type="button" class="dp-button dp-button-action dp-button-senduser" data-task="mailticketsuser" title="<?php echo $this->escape($this->user->email); ?>">
 		<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::DIRECTIONS]); ?>
 		<?php echo $this->translate('COM_DPCALENDAR_VIEW_EVENT_SEND_MAIL_ME'); ?>
 	</button>

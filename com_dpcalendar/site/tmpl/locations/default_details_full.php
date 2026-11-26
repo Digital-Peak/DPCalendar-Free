@@ -8,6 +8,8 @@
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\HTML\Block\Icon;
+use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
+use Joomla\CMS\Event\Content\BeforeDisplayEvent;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 
@@ -29,7 +31,7 @@ use Joomla\CMS\Uri\Uri;
 								<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::LOCATION]); ?>
 							</span>
 							<a href="<?php echo $this->router->getLocationRoute($location->id); ?>" class="dp-link">
-								<?php echo $location->title; ?>
+								<?php echo $this->escape($location->title); ?>
 							</a>
 						</h<?php echo $id ? 3 : 2; ?>>
 						<div class="dp-location__buttons dp-button-bar">
@@ -66,9 +68,9 @@ use Joomla\CMS\Uri\Uri;
 									<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_LOCATION_FIELD_STREET_LABEL'); ?></dt>
 									<dd class="dp-description__description dp-location__street">
 										<?php if ($this->params->get('location_format', 'format_us') == 'format_us') { ?>
-											<?php echo $location->number . ' ' . $location->street; ?>
+											<?php echo $this->escape($location->number . ' ' . $location->street); ?>
 										<?php } else { ?>
-											<?php echo $location->street . ' ' . $location->number; ?>
+											<?php echo $this->escape($location->street . ' ' . $location->number); ?>
 										<?php } ?>
 									</dd>
 								</dl>
@@ -78,9 +80,9 @@ use Joomla\CMS\Uri\Uri;
 									<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_LOCATION_FIELD_CITY_LABEL'); ?></dt>
 									<dd class="dp-description__description dp-location__city">
 										<?php if ($this->params->get('location_format', 'format_us') == 'format_us') { ?>
-											<?php echo $location->city; ?>
+											<?php echo $this->escape($location->city); ?>
 										<?php } else { ?>
-											<?php echo $location->zip . ' ' . $location->city; ?>
+											<?php echo $this->escape($location->zip . ' ' . $location->city); ?>
 										<?php } ?>
 									</dd>
 								</dl>
@@ -90,9 +92,9 @@ use Joomla\CMS\Uri\Uri;
 									<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_LOCATION_FIELD_PROVINCE_LABEL'); ?></dt>
 									<dd class="dp-description__description dp-location__province">
 										<?php if ($this->params->get('location_format', 'format_us') == 'format_us') { ?>
-											<?php echo $location->province . ' ' . $location->zip; ?>
+											<?php echo $this->escape($location->province . ' ' . $location->zip); ?>
 										<?php } else { ?>
-											<?php echo $location->province; ?>
+											<?php echo $this->escape($location->province); ?>
 										<?php } ?>
 									</dd>
 								</dl>
@@ -100,7 +102,7 @@ use Joomla\CMS\Uri\Uri;
 							<?php if (!empty($location->country_code_value)) { ?>
 								<dl class="dp-description">
 									<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_LOCATION_FIELD_COUNTRY_LABEL'); ?></dt>
-									<dd class="dp-description__description dp-location__country"><?php echo $location->country_code_value; ?></dd>
+									<dd class="dp-description__description dp-location__country"><?php echo $this->escape(($location->country_code_value)); ?></dd>
 								</dl>
 							<?php } ?>
 							<?php if ($location->rooms) { ?>
@@ -108,19 +110,22 @@ use Joomla\CMS\Uri\Uri;
 									<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_ROOMS'); ?></dt>
 									<dd class="dp-description__description dp-location__rooms">
 										<?php foreach ($location->rooms as $room) { ?>
-											<div class="dp-location__room"><?php echo $room->title; ?></div>
+											<div class="dp-location__room"><?php echo $this->escape($room->title); ?></div>
 										<?php } ?>
 									</dd>
 								</dl>
 							<?php } ?>
-							<?php if ($location->url) { ?>
-								<?php $u = Uri::getInstance($location->url); ?>
+							<?php $safeUrl = DPCalendarHelper::getSafeUrl($location->url); ?>
+							<?php if ($safeUrl !== '') { ?>
+								<?php $u = Uri::getInstance($safeUrl); ?>
+								<?php $external = $u->getHost() && Uri::getInstance()->getHost() != $u->getHost(); ?>
 								<dl class="dp-description">
 									<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_FIELD_URL_LABEL'); ?></dt>
 									<dd class="dp-description__description dp-location__url">
-										<a href="<?php echo $location->url; ?>" class="dp-link"
-										   target="<?php echo $u->getHost() && Uri::getInstance()->getHost() != $u->getHost() ? '_blank' : ''; ?>">
-											<?php echo $location->url; ?>
+										<a href="<?php echo $this->escape($safeUrl); ?>" class="dp-link"
+										   <?php echo $external ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>>
+											<?php echo $this->escape($safeUrl); ?>
+											<?php if ($external) { ?><span class="dp-sr-only"> <?php echo $this->translate('COM_DPCALENDAR_OPENS_IN_NEW_TAB'); ?></span><?php } ?>
 										</a>
 									</dd>
 								</dl>
@@ -129,7 +134,7 @@ use Joomla\CMS\Uri\Uri;
 						<div class="dp-location__description">
 							<?php echo trim(implode(
 								"\n",
-								$this->app->triggerEvent('onContentBeforeDisplay', ['com_dpcalendar.location', &$location, &$this->params, 0])
+								$this->getDispatcher()->dispatch('onContentBeforeDisplay', new BeforeDisplayEvent('onContentBeforeDisplay', ['context' => 'com_dpcalendar.location', 'subject' => $location, 'params' => $this->params, 'page' => 0]))->getArgument('result', [])
 							)); ?>
 							<?php echo HTMLHelper::_('content.prepare', $location->description ?: ''); ?>
 						</div>

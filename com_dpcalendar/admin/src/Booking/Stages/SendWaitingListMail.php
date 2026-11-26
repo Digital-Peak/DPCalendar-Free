@@ -15,12 +15,13 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\User\UserFactoryAwareInterface;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Event\DispatcherInterface;
 
 class SendWaitingListMail implements StageInterface, UserFactoryAwareInterface
 {
 	use UserFactoryAwareTrait;
 
-	public function __construct(UserFactoryInterface $factory)
+	public function __construct(UserFactoryInterface $factory, private readonly DispatcherInterface $dispatcher)
 	{
 		$this->setUserFactory($factory);
 	}
@@ -37,7 +38,7 @@ class SendWaitingListMail implements StageInterface, UserFactoryAwareInterface
 			return $payload;
 		}
 
-		$mailer = new MustacheMailTemplate('booking.user.wait', ['events' => $payload->eventsWithTickets] + $payload->mailVariables);
+		$mailer = new MustacheMailTemplate('booking.user.wait', ['events' => $payload->eventsWithTickets] + $payload->mailVariables, $this->dispatcher);
 		$mailer->setCurrentUser($this->getUserFactory()->loadUserById($payload->item->user_id));
 		$mailer->setRecipient($payload->item->email);
 

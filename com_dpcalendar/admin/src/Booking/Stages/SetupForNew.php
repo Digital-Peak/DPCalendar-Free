@@ -18,8 +18,10 @@ use DigitalPeak\Component\DPCalendar\Administrator\Model\TaxrateModel;
 use DigitalPeak\Component\DPCalendar\Administrator\Pipeline\StageInterface;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
+use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
 class SetupForNew implements StageInterface
@@ -31,7 +33,8 @@ class SetupForNew implements StageInterface
 		private readonly CouponModel $couponModel,
 		private readonly CurrencyModel $currencyModel,
 		private readonly Registry $params,
-		private readonly bool $autoAssignUser
+		private readonly bool $autoAssignUser,
+		private readonly DispatcherInterface $dispatcher
 	) {
 	}
 
@@ -157,7 +160,7 @@ class SetupForNew implements StageInterface
 			empty($payload->data['coupon_id']) ? '' : $payload->data['coupon_id'],
 			$event->catid,
 			$payload->data['email'],
-			$payload->data['user_id']
+			(string)($payload->data['user_id'] ?? '0')
 		);
 
 		// Reset here to ensure an integer
@@ -207,7 +210,7 @@ class SetupForNew implements StageInterface
 			foreach ($payload->events as $event) {
 				// Ensure fields are loaded
 				if (empty($event->jcfields)) {
-					$this->application->triggerEvent('onContentPrepare', ['com_dpcalendar.event', $event, $this->params, 0]);
+					$this->dispatcher->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $this->params, 'page' => 0]));
 				}
 
 				// Still no fields

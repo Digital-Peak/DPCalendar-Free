@@ -24,7 +24,7 @@ if (!$context) {
 	return;
 }
 
-$parts     = explode('.', (string) $context);
+$parts     = explode('.', (string)$context);
 $component = $parts[0];
 $fields    = [];
 

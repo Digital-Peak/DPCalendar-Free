@@ -14,12 +14,13 @@ use DigitalPeak\Component\DPCalendar\Administrator\Pipeline\StageInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Event\DispatcherInterface;
 
 class SendInviteMail implements StageInterface
 {
 	use UserFactoryAwareTrait;
 
-	public function __construct(UserFactoryInterface $factory)
+	public function __construct(UserFactoryInterface $factory, private readonly DispatcherInterface $dispatcher)
 	{
 		$this->setUserFactory($factory);
 	}
@@ -36,7 +37,7 @@ class SendInviteMail implements StageInterface
 			return $payload;
 		}
 
-		$mailer = new MustacheMailTemplate('booking.user.invite', ['events' => $payload->eventsWithTickets] + $payload->mailVariables);
+		$mailer = new MustacheMailTemplate('booking.user.invite', ['events' => $payload->eventsWithTickets] + $payload->mailVariables, $this->dispatcher);
 		$mailer->setCurrentUser($this->getUserFactory()->loadUserById($payload->item->user_id));
 		$mailer->setRecipient($payload->item->email);
 

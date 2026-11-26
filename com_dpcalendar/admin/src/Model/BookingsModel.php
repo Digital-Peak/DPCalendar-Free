@@ -121,12 +121,30 @@ class BookingsModel extends ListModel
 			return $items;
 		}
 
+		$factory = $this->bootComponent('dpcalendar')->getMVCFactory();
+
+		// Load the tickets of all bookings with one query
+		$bookingIds = [];
 		/** @var \stdClass $item */
 		foreach ($items as $item) {
-			$ticketsModel = $this->bootComponent('dpcalendar')->getMVCFactory()->createModel('Tickets', 'Administrator', ['ignore_request' => true]);
-			$ticketsModel->setState('filter.booking_id', $item->id);
-			$ticketsModel->setState('list.limit', 10000);
-			$item->tickets = $ticketsModel->getItems();
+			$bookingIds[] = (int)$item->id;
+		}
+
+		$ticketsModel = $factory->createModel('Tickets', 'Administrator', ['ignore_request' => true]);
+		$ticketsModel->setState('filter.booking_id', $bookingIds);
+		$ticketsModel->setState('list.limit', 0);
+
+		$tickets = [];
+		foreach ($ticketsModel->getItems() ?: [] as $ticket) {
+			$tickets[$ticket->booking_id][] = $ticket;
+		}
+
+		$countryModel = $factory->createModel('Country', 'Administrator', ['ignore_request' => true]);
+		$countries    = [];
+
+		/** @var \stdClass $item */
+		foreach ($items as $item) {
+			$item->tickets = $tickets[$item->id] ?? [];
 
 			// @deprecated
 			$item->processor = $item->payment_provider;
@@ -135,7 +153,11 @@ class BookingsModel extends ListModel
 				continue;
 			}
 
-			$country = $this->bootComponent('dpcalendar')->getMVCFactory()->createModel('Country', 'Administrator', ['ignore_request' => true])->getItem($item->country);
+			if (!\array_key_exists($item->country, $countries)) {
+				$countries[$item->country] = $countryModel->getItem($item->country);
+			}
+
+			$country = $countries[$item->country];
 			if ($country) {
 				Factory::getApplication()->getLanguage()->load(
 					'com_dpcalendar.countries',
@@ -158,7 +180,7 @@ class BookingsModel extends ListModel
 		$user = $this->getCurrentUser();
 
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		$query->select($this->getState('list.select', 'a.*'));
 		$query->from('#__dpcalendar_bookings AS a');

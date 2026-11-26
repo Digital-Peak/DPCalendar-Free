@@ -38,7 +38,7 @@ class AdministratorService
 
 			// Get the associated event items
 			$db    = $this->db;
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->select(
 					[
 						'c.id',

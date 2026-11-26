@@ -34,7 +34,7 @@ $format = $this->params->get('event_date_format', 'd.m.Y') . ' ' . $this->params
 					<dd class="dp-description__description">
 						<a href="<?php echo $this->router->getTicketRoute($ticket); ?>" title="<?php echo $ticket->uid; ?>" class="dp-link">
 							<?php if ($ticket->price_label) { ?>
-								<?php echo $ticket->price_label; ?>
+								<?php echo $this->escape($ticket->price_label); ?>
 							<?php } else { ?>
 								<?php echo StringHelper::abridge($ticket->uid, 15, 5); ?>
 							<?php } ?>
@@ -47,11 +47,11 @@ $format = $this->params->get('event_date_format', 'd.m.Y') . ' ' . $this->params
 				</dl>
 				<dl class="dp-description">
 					<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_TICKET_FIELD_FIRST_NAME_LABEL'); ?></dt>
-					<dd class="dp-description__description"><?php echo $ticket->first_name; ?></dd>
+					<dd class="dp-description__description"><?php echo $this->escape($ticket->first_name); ?></dd>
 				</dl>
 				<dl class="dp-description">
 					<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_TICKET_FIELD_NAME_LABEL'); ?></dt>
-					<dd class="dp-description__description"><?php echo $ticket->name; ?></dd>
+					<dd class="dp-description__description"><?php echo $this->escape($ticket->name); ?></dd>
 				</dl>
 				<?php if ($location = $this->app->bootComponent('dpcalendar')->getMVCFactory()->createModel('Geo','Administrator')->format([$ticket])) { ?>
 					<dl class="dp-description">

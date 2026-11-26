@@ -24,7 +24,7 @@ $document->loadStyleFile('events.css', 'plg_content_dpcalendar');
 			<?php foreach ($authoredEvents as $event) { ?>
 				<li class="dp-event">
 					<a href="<?php echo $router->getEventRoute($event->id, $event->catid); ?>" class="dp-event__link dp-link">
-						<?php echo $event->title; ?>
+						<?php echo htmlspecialchars((string)$event->title, ENT_QUOTES, 'UTF-8'); ?>
 					</a>
 					<span class="dp-event__date">
 						<?php echo $dateHelper->getDateStringFromEvent($event); ?>
@@ -45,7 +45,7 @@ $document->loadStyleFile('events.css', 'plg_content_dpcalendar');
 			<?php foreach ($hostEvents as $event) { ?>
 				<li class="dp-event">
 					<a href="<?php echo $router->getEventRoute($event->id, $event->catid); ?>" class="dp-event__link dp-link">
-						<?php echo $event->title; ?>
+						<?php echo htmlspecialchars((string)$event->title, ENT_QUOTES, 'UTF-8'); ?>
 					</a>
 					<span class="dp-event__date">
 						<?php echo $dateHelper->getDateStringFromEvent($event); ?>

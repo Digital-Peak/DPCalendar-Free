@@ -7,19 +7,24 @@
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Uri\Uri;
 
-if (!$this->event->url || !$this->params->get('event_show_url', '1')) {
+$safeUrl = DPCalendarHelper::getSafeUrl($this->event->url);
+if ($safeUrl === '' || !$this->params->get('event_show_url', '1')) {
 	return;
 }
+
+$u        = Uri::getInstance($safeUrl);
+$external = $u->getHost() && Uri::getInstance()->getHost() != $u->getHost();
 ?>
 <dl class="dp-description dp-information__url">
 	<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_FIELD_CONFIG_EVENT_LABEL_URL'); ?></dt>
 	<dd class="dp-description__description">
-		<?php $u = Uri::getInstance($this->event->url); ?>
-		<a href="<?php echo $this->event->url; ?>" class="dp-link"
-			target="<?php echo $u->getHost() && Uri::getInstance()->getHost() != $u->getHost() ? '_blank' : ''; ?>">
-			<?php echo rtrim($u->toString(['host', 'port', 'path', 'query', 'fragment']), '/'); ?>
+		<a href="<?php echo $this->escape($safeUrl); ?>" class="dp-link"
+			<?php echo $external ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>>
+			<?php echo $this->escape(rtrim($u->toString(['host', 'port', 'path', 'query', 'fragment']), '/')); ?>
+			<?php if ($external) { ?><span class="dp-sr-only"> <?php echo $this->translate('COM_DPCALENDAR_OPENS_IN_NEW_TAB'); ?></span><?php } ?>
 		</a>
 	</dd>
 </dl>

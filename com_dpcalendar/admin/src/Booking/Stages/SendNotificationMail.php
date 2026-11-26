@@ -15,14 +15,18 @@ use DigitalPeak\Component\DPCalendar\Administrator\Pipeline\StageInterface;
 use Joomla\CMS\User\UserFactoryAwareInterface;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Event\DispatcherAwareTrait;
+use Joomla\Event\DispatcherInterface;
 
 class SendNotificationMail implements StageInterface, UserFactoryAwareInterface
 {
+	use DispatcherAwareTrait;
 	use UserFactoryAwareTrait;
 	use NotificationMailTrait;
 
-	public function __construct(UserFactoryInterface $factory)
+	public function __construct(UserFactoryInterface $factory, DispatcherInterface $dispatcher)
 	{
+		$this->setDispatcher($dispatcher);
 		$this->setUserFactory($factory);
 	}
 
@@ -63,7 +67,7 @@ class SendNotificationMail implements StageInterface, UserFactoryAwareInterface
 			return $payload;
 		}
 
-		$mailer = new MustacheMailTemplate('booking.update', ['events' => $payload->eventsWithTickets] + $payload->mailVariables);
+		$mailer = new MustacheMailTemplate('booking.update', ['events' => $payload->eventsWithTickets] + $payload->mailVariables, $this->getDispatcher());
 		$mailer->setCurrentUser($this->getCurrentUser());
 
 		// Send to the authors of the events

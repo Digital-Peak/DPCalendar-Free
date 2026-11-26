@@ -13,8 +13,6 @@ use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScript;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Filesystem\File;
@@ -26,7 +24,7 @@ class Com_DPCalendarInstallerScript extends InstallerScript implements DatabaseA
 
 	protected $minimumPhp = '8.1.0';
 
-	protected $minimumJoomla = '4.4.4';
+	protected $minimumJoomla = '5.4.0';
 
 	protected $allowDowngrades = true;
 
@@ -216,13 +214,6 @@ ON DUPLICATE KEY UPDATE
 	public function preflight($type, $parent): bool
 	{
 		if (!parent::preflight($type, $parent)) {
-			return false;
-		}
-
-		// Check for the minimum Joomla 5 version before continuing
-		if (version_compare(JVERSION, '5.0.0', '>=') && version_compare(JVERSION, '5.1.0', '<')) {
-			Log::add(Text::sprintf('JLIB_INSTALLER_MINIMUM_JOOMLA', '5.1.0'), Log::WARNING, 'jerror');
-
 			return false;
 		}
 

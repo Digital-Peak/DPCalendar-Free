@@ -19,9 +19,9 @@ $this->app->getLanguage()?->load('plg_dpcalendar_' . $plugin, JPATH_PLUGINS . '/
 Form::addFormPath(JPATH_PLUGINS . '/dpcalendar/' . $plugin . '/forms');
 $form = Form::getInstance('form', 'params');
 ?>
-<form action="<?php echo htmlspecialchars(Uri::getInstance()) ?>" method="post" target="_parent">
+<form action="<?php echo $this->escape(Uri::getInstance()->toString()) ?>" method="post" target="_parent">
 	<?php foreach ($form->getFieldset('params') as $field) { ?>
-		<?php if (!$form->getFieldAttribute(str_replace('params[', '', trim((string) $field->__get('name'), ']')), 'import', null, 'params')) { ?>
+		<?php if (!$form->getFieldAttribute(str_replace('params[', '', trim((string)$field->__get('name'), ']')), 'import', null, 'params')) { ?>
 			<?php continue; ?>
 		<?php } ?>
 		<?php echo $field->renderField(['class' => DPCalendarHelper::getFieldName($field, true)]); ?>

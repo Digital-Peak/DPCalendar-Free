@@ -9,6 +9,8 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Mail;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\AfterSendMailEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\BeforeSendMailEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
@@ -19,6 +21,7 @@ use Joomla\CMS\Mail\MailerInterface;
 use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\User\CurrentUserTrait;
 use Joomla\CMS\User\User;
+use Joomla\Event\DispatcherInterface;
 
 class MustacheMailTemplate extends MailTemplate
 {
@@ -26,7 +29,7 @@ class MustacheMailTemplate extends MailTemplate
 
 	private CMSApplicationInterface $application;
 
-	public function __construct(string $templateId, array $templateData)
+	public function __construct(string $templateId, array $templateData, private readonly DispatcherInterface $dispatcher)
 	{
 		parent::__construct((str_starts_with($templateId, 'plg_') ? '' : 'com_dpcalendar.') . $templateId, '');
 
@@ -46,7 +49,7 @@ class MustacheMailTemplate extends MailTemplate
 	 */
 	public function sendWithAttachments(?bool $cleanup = true): bool
 	{
-		$this->application->triggerEvent('onDPCalendarBeforeSendMail', [$this->template_id, $this->getMailerInstance(), $this->data]);
+		$this->dispatcher->dispatch('onDPCalendarBeforeSendMail', new BeforeSendMailEvent('onDPCalendarBeforeSendMail', ['context' => $this->template_id, 'mailer' => $this->getMailerInstance(), 'data' => $this->data]));
 
 		$config    = ComponentHelper::getParams('com_mails');
 		$mailStyle = $config->get('mail_style');
@@ -66,7 +69,7 @@ class MustacheMailTemplate extends MailTemplate
 			}
 		}
 
-		$this->application->triggerEvent('onDPCalendarAfterSendMail', [$this->template_id, $this->getMailerInstance(), $this->data]);
+		$this->dispatcher->dispatch('onDPCalendarAfterSendMail', new AfterSendMailEvent('onDPCalendarAfterSendMail', ['context' => $this->template_id, 'mailer' => $this->getMailerInstance(), 'data' => $this->data]));
 
 		return $success;
 	}

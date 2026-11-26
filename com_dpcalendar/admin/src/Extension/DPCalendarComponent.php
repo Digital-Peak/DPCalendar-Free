@@ -94,7 +94,7 @@ class DPCalendarComponent extends MVCComponent implements
 			$item->count_archived    = 0;
 			$item->count_unpublished = 0;
 			$item->count_published   = 0;
-			$query                   = $db->getQuery(true);
+			$query                   = $db->createQuery();
 			$query->select('state, count(*) AS count')
 				->from('#__dpcalendar_events')
 				->where('catid = ' . (int)$item->id)

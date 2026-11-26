@@ -11,7 +11,7 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Model;
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\InternalCalendar;
-use Joomla\CMS\Factory;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Registry\Registry;
@@ -40,7 +40,7 @@ class CalendarModel extends BaseDatabaseModel
 			$calendar = new InternalCalendar($calendarNode, $this->getCurrentUser());
 		} else {
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = Factory::getApplication()->triggerEvent('onCalendarsFetch', [$id]);
+			$tmp = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch', ['calendarIds' => $id]))->getArgument('result', []);
 			if (!empty($tmp)) {
 				foreach ($tmp as $calendars) {
 					foreach ($calendars as $fetchedCalendar) {

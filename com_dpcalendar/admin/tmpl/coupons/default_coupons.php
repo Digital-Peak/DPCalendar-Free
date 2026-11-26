@@ -18,7 +18,7 @@ $canOrder  = $this->user->authorise('core.edit.state', 'com_dpcalendar');
 $saveOrder = $listOrder == 'a.ordering';
 if ($saveOrder) {
 	$saveOrderingUrl = 'index.php?option=com_dpcalendar&task=coupons.saveOrderAjax&tmpl=component';
-	HTMLHelper::_('sortablelist.sortable', 'couponsList', 'adminForm', strtolower((string) $listDirn), $saveOrderingUrl);
+	HTMLHelper::_('sortablelist.sortable', 'couponsList', 'adminForm', strtolower((string)$listDirn), $saveOrderingUrl);
 }
 $format = DPCalendarHelper::getComponentParameter('event_date_format', 'd.m.Y') . ' '
 	. DPCalendarHelper::getComponentParameter('event_time_format', 'H:i');
@@ -48,7 +48,7 @@ $return = '&return=' . base64_encode(Uri::getInstance()->toString());
 		<th><?php echo HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'a.id', $listDirn, $listOrder); ?></th>
 		</tr>
 		</thead>
-		<tbody <?php if ($saveOrder) { ?> class="js-draggable" data-url="<?php echo $saveOrderingUrl; ?>" data-direction="<?php echo strtolower((string) $listDirn); ?>" data-nested="false"<?php  } ?>>
+		<tbody <?php if ($saveOrder) { ?> class="js-draggable" data-url="<?php echo $saveOrderingUrl; ?>" data-direction="<?php echo strtolower((string)$listDirn); ?>" data-nested="false"<?php  } ?>>
 		<?php foreach ($this->items as $i => $item) { ?>
 			<?php $ordering = $listOrder == 'a.ordering'; ?>
 			<?php $canCreate = $this->user->authorise('core.create', 'com_dpcalendar'); ?>

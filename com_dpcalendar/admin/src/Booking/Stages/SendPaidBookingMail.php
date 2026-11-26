@@ -9,19 +9,21 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Booking\Stages;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\AfterSendMailEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\BeforeSendMailEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\Booking;
 use DigitalPeak\Component\DPCalendar\Administrator\Mail\MustacheMailTemplate;
 use DigitalPeak\Component\DPCalendar\Administrator\Pipeline\StageInterface;
-use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\User\UserFactoryAwareInterface;
 use Joomla\CMS\User\UserFactoryAwareTrait;
 use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Event\DispatcherInterface;
 
 class SendPaidBookingMail implements StageInterface, UserFactoryAwareInterface
 {
 	use UserFactoryAwareTrait;
 
-	public function __construct(private readonly CMSApplicationInterface $app, UserFactoryInterface $factory)
+	public function __construct(UserFactoryInterface $factory, private readonly DispatcherInterface $dispatcher)
 	{
 		$this->setUserFactory($factory);
 	}
@@ -43,7 +45,7 @@ class SendPaidBookingMail implements StageInterface, UserFactoryAwareInterface
 			return $payload;
 		}
 
-		$mailer = new MustacheMailTemplate('booking.user.pay', ['events' => $payload->eventsWithTickets] + $payload->mailVariables);
+		$mailer = new MustacheMailTemplate('booking.user.pay', ['events' => $payload->eventsWithTickets] + $payload->mailVariables, $this->dispatcher);
 		$mailer->setCurrentUser($this->getUserFactory()->loadUserById($payload->item->user_id));
 		$mailer->setRecipient($payload->item->email);
 
@@ -69,9 +71,9 @@ class SendPaidBookingMail implements StageInterface, UserFactoryAwareInterface
 			}
 		}
 
-		$this->app->triggerEvent('onDPCalendarBeforeSendMail', ['com_dpcalendar.booking.paid', $mailer->getMailerInstance(), $payload->item]);
+		$this->dispatcher->dispatch('onDPCalendarBeforeSendMail', new BeforeSendMailEvent('onDPCalendarBeforeSendMail', ['context' => 'com_dpcalendar.booking.paid', 'mailer' => $mailer->getMailerInstance(), 'data' => $payload->item]));
 		$mailer->send();
-		$this->app->triggerEvent('onDPCalendarAfterSendMail', ['com_dpcalendar.booking.paid', $mailer->getMailerInstance(), $payload->item]);
+		$this->dispatcher->dispatch('onDPCalendarAfterSendMail', new AfterSendMailEvent('onDPCalendarAfterSendMail', ['context' => 'com_dpcalendar.booking.paid', 'mailer' => $mailer->getMailerInstance(), 'data' => $payload->item]));
 
 		return $payload;
 	}

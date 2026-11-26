@@ -63,7 +63,7 @@ $this->app->enqueueMessage($this->translate('COM_DPCALENDAR_VIEW_TOOLS_IMPORT_WA
 							<?php continue; ?>
 						<?php } ?>
 						<label class="checkbox">
-							<input type="checkbox" name="calendar[]" value="<?php echo $cal->id; ?>"><?php echo $cal->title; ?>
+							<input type="checkbox" name="calendar[]" value="<?php echo $cal->id; ?>"><?php echo $this->escape($cal->title); ?>
 						</label>
 					<?php } ?>
 				</fieldset>

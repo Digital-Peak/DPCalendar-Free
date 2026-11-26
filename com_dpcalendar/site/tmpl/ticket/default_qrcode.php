@@ -12,5 +12,5 @@ if (!$this->qrCodeString) {
 }
 ?>
 <div class="com-dpcalendar-ticket__qrcode dp-qrcode">
-	<img src="<?php echo $this->qrCodeString; ?>" class="dp-qrcode__image" loading="lazy">
+	<img src="<?php echo $this->qrCodeString; ?>" class="dp-qrcode__image" loading="lazy" alt="<?php echo $this->translate('COM_DPCALENDAR_VIEW_TICKET_QR_CODE'); ?>">
 </div>

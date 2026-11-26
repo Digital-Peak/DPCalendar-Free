@@ -31,6 +31,8 @@ class ImportController extends BaseController
 
 	public function geodb(): void
 	{
+		$this->checkToken('request');
+
 		$model = $this->getModel();
 
 		$message = '';

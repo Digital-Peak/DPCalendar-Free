@@ -284,6 +284,16 @@ $files = [
 // From development to case 10267
 '/plugins/system/dpcalendarytp/modules/elements/calendar/element.json',
 '/plugins/system/dpcalendarytp/modules/elements/list/element.json',
+
+// From v10.12.4 to claude cleanup
+'/media/mod_dpcalendar/upcoming/js/modules',
+'/media/mod_dpcalendar/upcoming/js/vendor',
+'/media/plg_dpcalendar/zoom/js/modules',
+
+// From v10.12.4 to update dependencies
+'/administrator/components/com_dpcalendar/src/Service/AdministratorService.php',
+'/administrator/components/com_dpcalendar/vendor/thecodingmachine',
+'/plugins/dpcalendarpay/qr/vendor/symfony/intl/Resources/data/scripts/en_GB.php',
 ];
 
 foreach ($files as $file) {

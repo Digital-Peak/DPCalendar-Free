@@ -47,6 +47,36 @@ class DPCalendar extends JoomlaSerializer
 		return new Relationship($resource);
 	}
 
+	public function user(mixed $model): Relationship
+	{
+		$serializer = new JoomlaSerializer('users');
+
+		$resource = (new Resource($model->user_id, $serializer))
+			->addLink('self', Route::link('site', Uri::root() . 'api/index.php/v1/users/' . $model->user_id));
+
+		return new Relationship($resource);
+	}
+
+	public function event(mixed $model): Relationship
+	{
+		$serializer = new JoomlaSerializer('events');
+
+		$resource = (new Resource($model->event_id, $serializer))
+			->addLink('self', Route::link('site', Uri::root() . 'api/index.php/v1/dpcalendar/events/' . $model->event_id));
+
+		return new Relationship($resource);
+	}
+
+	public function booking(mixed $model): Relationship
+	{
+		$serializer = new JoomlaSerializer('bookings');
+
+		$resource = (new Resource($model->booking_id, $serializer))
+			->addLink('self', Route::link('site', Uri::root() . 'api/index.php/v1/dpcalendar/bookings/' . $model->booking_id));
+
+		return new Relationship($resource);
+	}
+
 	public function getType($model)
 	{
 		return $this->type;

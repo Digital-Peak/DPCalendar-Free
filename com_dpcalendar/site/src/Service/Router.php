@@ -10,6 +10,7 @@ namespace DigitalPeak\Component\DPCalendar\Site\Service;
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Router\Rules\DPCalendarRules;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Categories\CategoryFactoryInterface;
@@ -18,10 +19,12 @@ use Joomla\CMS\Component\Router\RouterView;
 use Joomla\CMS\Component\Router\RouterViewConfiguration;
 use Joomla\CMS\Component\Router\Rules\NomenuRules;
 use Joomla\CMS\Component\Router\Rules\StandardRules;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Menu\AbstractMenu;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Event\DispatcherInterface;
 
 class Router extends RouterView
 {
@@ -182,7 +185,7 @@ class Router extends RouterView
 
 		if (str_starts_with($id, ':') || !str_contains($id, ':')) {
 			$db      = $this->getDatabase();
-			$dbquery = $db->getQuery(true);
+			$dbquery = $db->createQuery();
 			$dbquery->select('alias')
 				->from('#__dpcalendar_events')
 				->where('id = ' . $db->quote($id));
@@ -205,7 +208,7 @@ class Router extends RouterView
 	{
 		if (is_numeric($uid)) {
 			$db      = $this->getDatabase();
-			$dbquery = $db->getQuery(true);
+			$dbquery = $db->createQuery();
 			$dbquery->select('uid')
 				->from('#__dpcalendar_tickets')
 				->where('id = ' . (int)$uid);
@@ -225,7 +228,7 @@ class Router extends RouterView
 
 		if (str_starts_with($id, ':') || !str_contains($id, ':')) {
 			$db      = $this->getDatabase();
-			$dbquery = $db->getQuery(true);
+			$dbquery = $db->createQuery();
 			$dbquery->select('alias')
 				->from('#__dpcalendar_locations')
 				->where('id = ' . $db->quote($id));
@@ -243,7 +246,7 @@ class Router extends RouterView
 	{
 		if (str_starts_with($id, ':') || !str_contains($id, ':')) {
 			$db      = $this->getDatabase();
-			$dbquery = $db->getQuery(true);
+			$dbquery = $db->createQuery();
 			$dbquery->select('alias')
 				->from('#__dpcalendar_locations')
 				->where('id = ' . $db->quote($id));
@@ -302,7 +305,7 @@ class Router extends RouterView
 		if ((is_countable($calIds) ? \count($calIds) : 0) === 1 && $calIds[0] == -1) {
 			// Fetch external calendars
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = $this->app->triggerEvent('onCalendarsFetch');
+			$tmp = Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 			if (!empty($tmp)) {
 				foreach ($tmp as $tmpCalendars) {
 					foreach ($tmpCalendars as $calendar) {
@@ -322,7 +325,7 @@ class Router extends RouterView
 		}
 
 		$db      = $this->getDatabase();
-		$dbquery = $db->getQuery(true);
+		$dbquery = $db->createQuery();
 		$dbquery->select('id')
 			->from('#__dpcalendar_events')
 			->where('(alias = ' . $db->quote($segment) . (is_numeric($segment) ? ' or id = ' . (int)$segment : '') . ')');
@@ -368,7 +371,7 @@ class Router extends RouterView
 		}
 
 		$db      = $this->getDatabase();
-		$dbquery = $db->getQuery(true);
+		$dbquery = $db->createQuery();
 		$dbquery->select('uid')
 			->from('#__dpcalendar_tickets')
 			->where('id = ' . (int)$segment);
@@ -380,7 +383,7 @@ class Router extends RouterView
 	public function getLocationId(string $segment): int
 	{
 		$db      = $this->getDatabase();
-		$dbquery = $db->getQuery(true);
+		$dbquery = $db->createQuery();
 		$dbquery->select('id')
 			->from('#__dpcalendar_locations')
 			->where('(alias = ' . $db->quote($segment) . (is_numeric($segment) ? ' or id = ' . (int)$segment : '') . ')');

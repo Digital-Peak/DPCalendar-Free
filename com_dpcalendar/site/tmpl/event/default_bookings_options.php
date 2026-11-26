@@ -19,7 +19,7 @@ if (empty($this->event->booking_options)) {
 		<?php foreach ($this->event->booking_options as $option) { ?>
 			<div class="dp-booking-option">
 				<span class="dp-booking-option__price"><?php echo DPCalendarHelper::renderPrice($option->value); ?></span>
-				<span class="dp-booking-option__label"><?php echo $option->label; ?></span>
+				<span class="dp-booking-option__label"><?php echo $this->escape($option->label); ?></span>
 				<span class="dp-booking-option__description"><?php echo $option->description; ?></span>
 			</div>
 		<?php } ?>

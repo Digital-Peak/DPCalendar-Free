@@ -34,6 +34,6 @@ foreach ($value as $eventId) {
 		continue;
 	}
 
-	$texts[] = '<a href="' . RouteHelper::getEventRoute($event->id, $event->catid) . '">' . htmlentities((string) $event->title, ENT_COMPAT, 'UTF-8') . '</a>';
+	$texts[] = '<a href="' . RouteHelper::getEventRoute($event->id, $event->catid) . '">' . htmlentities((string)$event->title, ENT_COMPAT, 'UTF-8') . '</a>';
 }
 echo implode(', ', $texts);

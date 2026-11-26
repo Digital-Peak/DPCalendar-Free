@@ -15,6 +15,10 @@ use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\Component\DPCalendar\Administrator\View\BaseView;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\Content\AfterDisplayEvent;
+use Joomla\CMS\Event\Content\AfterTitleEvent;
+use Joomla\CMS\Event\Content\BeforeDisplayEvent;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryAwareInterface;
@@ -129,48 +133,38 @@ class HtmlView extends BaseView implements FormFactoryAwareInterface, UserFactor
 		PluginHelper::importPlugin('content');
 
 		$event->text = $event->description ?: '';
-		$this->app->triggerEvent(
+		$this->getDispatcher()->dispatch(
 			'onContentPrepare',
-			[
-				'com_dpcalendar.event',
-				&$event,
-				&$event->params,
-				0
-			]
+			new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $event->params, 'page' => 0])
 		);
 		$event->description = $event->text;
 
 		if ($event->introText) {
 			$event->text = $event->introText;
-			$this->app->triggerEvent(
+			$this->getDispatcher()->dispatch(
 				'onContentPrepare',
-				[
-					'com_dpcalendar.event',
-					&$event,
-					&$event->params,
-					0
-				]
+				new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $event->params, 'page' => 0])
 			);
 			$event->introText = $event->text;
 		}
 
 		$event->displayEvent = new \stdClass();
-		$results             = $this->app->triggerEvent(
+		$results             = $this->getDispatcher()->dispatch(
 			'onContentAfterTitle',
-			['com_dpcalendar.event', &$event, &$event->params, 0]
-		);
+			new AfterTitleEvent('onContentAfterTitle', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $event->params, 'page' => 0])
+		)->getArgument('result', []);
 		$event->displayEvent->afterDisplayTitle = trim(implode("\n", $results));
 
-		$results = $this->app->triggerEvent(
+		$results = $this->getDispatcher()->dispatch(
 			'onContentBeforeDisplay',
-			['com_dpcalendar.event', &$event, &$event->params, 0]
-		);
+			new BeforeDisplayEvent('onContentBeforeDisplay', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $event->params, 'page' => 0])
+		)->getArgument('result', []);
 		$event->displayEvent->beforeDisplayContent = trim(implode("\n", $results));
 
-		$results = $this->app->triggerEvent(
+		$results = $this->getDispatcher()->dispatch(
 			'onContentAfterDisplay',
-			['com_dpcalendar.event', &$event, &$event->params, 0]
-		);
+			new AfterDisplayEvent('onContentAfterDisplay', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $event->params, 'page' => 0])
+		)->getArgument('result', []);
 		$event->displayEvent->afterDisplayContent = trim(implode("\n", $results));
 
 		$this->event = $event;
@@ -288,9 +282,7 @@ class HtmlView extends BaseView implements FormFactoryAwareInterface, UserFactor
 			$this->app->getLanguage()?->load('com_dpcalendar.countries', JPATH_ADMINISTRATOR . '/components/com_dpcalendar');
 		}
 
-		if (!isset($event->tickets)) {
-			$event->tickets = [];
-		}
+		$event->tickets ??= [];
 
 		foreach ($event->tickets as $ticket) {
 			// Try to find the label of the ticket type

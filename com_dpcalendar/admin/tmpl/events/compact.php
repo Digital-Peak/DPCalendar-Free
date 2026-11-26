@@ -70,7 +70,7 @@ foreach ($tmp as $date => $events) {
 			'end_date'   => $end->format($format, true),
 			'all_day'    => $event->all_day
 		];
-		$description .= '<li>' . htmlspecialchars((string) $event->title) . '</li>';
+		$description .= '<li>' . $this->escape($event->title) . '</li>';
 	}
 	$description .= '</ul>';
 

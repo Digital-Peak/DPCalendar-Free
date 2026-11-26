@@ -151,6 +151,9 @@ class LocationTable extends BasicTable implements TaggableTableInterface
 			throw new \Exception(Text::_('COM_DPCALENDAR_LOCATION_ERR_TABLES_TITLE'));
 		}
 
+		// Remove urls with unsafe schemes, eg. javascript:
+		$this->url = DPCalendarHelper::getSafeUrl($this->url);
+
 		if (empty($this->alias)) {
 			$this->alias = $this->title;
 		}

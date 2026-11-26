@@ -10,6 +10,7 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Controller;
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventSaveEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -138,7 +139,7 @@ class EventController extends FormController implements CurrentUserInterface
 				$validData['end_date']   = DPCalendarHelper::getDate($validData['end_date'])->toSql(true);
 			}
 
-			$tmp = $this->app->triggerEvent('onEventSave', [$validData]);
+			$tmp = $this->getDispatcher()->dispatch('onEventSave', new EventSaveEvent('onEventSave', ['data' => $validData]))->getArgument('result', []);
 			foreach ($tmp as $newEventId) {
 				if ($newEventId === '') {
 					continue;

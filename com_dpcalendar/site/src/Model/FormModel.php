@@ -102,7 +102,7 @@ class FormModel extends EventModel
 		$subject = DPCalendarHelper::renderEvents([$event], $subject);
 		$body    = DPCalendarHelper::renderEvents([$event], $body);
 
-		$mailer = new MustacheMailTemplate('event.ticketholders', ['events' => [$event], 'subject' => $subject, 'body' => $body]);
+		$mailer = new MustacheMailTemplate('event.ticketholders', ['events' => [$event], 'subject' => $subject, 'body' => $body], $this->getDispatcher());
 		$mailer->setReplyTo($this->getCurrentUser()->email);
 		foreach ($event->tickets as $ticket) {
 			if ($ticketIds && !\in_array($ticket->id, $ticketIds) && !$onlyAuthor) {

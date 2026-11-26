@@ -27,7 +27,7 @@ use DigitalPeak\Component\DPCalendar\Administrator\HTML\Block\Icon;
 								<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::LOCATION]); ?>
 							</span>
 							<a href="<?php echo $this->router->getLocationRoute($location->id); ?>" class="dp-link">
-								<?php echo $location->title; ?>
+								<?php echo $this->escape($location->title); ?>
 							</a>
 						</h<?php echo $id ? 3 : 2; ?>>
 						<div class="dp-location__details"

@@ -8,10 +8,11 @@
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\HTML\Block\Icon;
+use Joomla\CMS\Session\Session;
 ?>
 <?php if ($this->ticket->state == 1) { ?>
 	<button type="button" class="dp-button dp-button-action dp-button-checkin"
-		data-href="<?php echo $this->router->route('index.php?option=com_dpcalendar&task=ticket.checkin&uid=' . $this->ticket->uid); ?>">
+		data-href="<?php echo $this->router->route('index.php?option=com_dpcalendar&task=ticket.checkin&uid=' . $this->ticket->uid . '&' . Session::getFormToken() . '=1'); ?>">
 		<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::OK, 'title' => $this->translate('COM_DPCALENDAR_VIEW_TICKETS_ACTION_CHECKIN')]); ?>
 	</button>
 <?php } ?>

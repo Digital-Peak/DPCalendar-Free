@@ -21,7 +21,7 @@ if (!$this->params->get('profile_show_sharing', '1')) {
 			<select name="read-users" class="dp-select" data-token="<?php echo Session::getFormToken(); ?>" multiple>
 				<?php foreach ($this->users as $user) { ?>
 					<?php $checked = in_array($user, $this->readMembers) ? ' selected' : ''; ?>
-					<option value="<?php echo $user->value; ?>"<?php echo $checked; ?>><?php echo $user->text; ?></option>
+					<option value="<?php echo $this->escape($user->value); ?>"<?php echo $checked; ?>><?php echo $this->escape($user->text); ?></option>
 				<?php } ?>
 			</select>
 		</div>
@@ -30,7 +30,7 @@ if (!$this->params->get('profile_show_sharing', '1')) {
 			<select name="write-users" class="dp-select" data-token="<?php echo Session::getFormToken(); ?>" multiple>
 				<?php foreach ($this->users as $user) { ?>
 					<?php $checked = in_array($user, $this->writeMembers) ? ' selected' : ''; ?>
-					<option value="<?php echo $user->value; ?>"<?php echo $checked; ?>><?php echo $user->text; ?></option>
+					<option value="<?php echo $this->escape($user->value); ?>"<?php echo $checked; ?>><?php echo $this->escape($user->text); ?></option>
 				<?php } ?>
 			</select>
 		</div>

@@ -14,7 +14,6 @@ use DigitalPeak\Component\DPCalendar\Administrator\HTML\Document\HtmlDocument;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Editor\Button\Button;
 use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
-use Joomla\CMS\Object\CMSObject;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 
@@ -68,11 +67,6 @@ class DPCalendar extends CMSPlugin implements SubscriberInterface
 			'bodyHeight' => '70',
 			'modalWidth' => '80'
 		];
-
-		if (version_compare(JVERSION, '5.0.0', 'lt')) {
-			// @phpstan-ignore-next-line
-			return new CMSObject(array_merge($props, ['options' => $options]));
-		}
 
 		return new Button($this->_name, $props, $options);
 	}

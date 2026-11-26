@@ -11,10 +11,11 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Plugin;
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\ExternalCalendar;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\ExternalCalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarAfterDeleteEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventsFetchEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventsSyncEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
-use DigitalPeak\Component\DPCalendar\Administrator\Table\ExtcalendarTable;
 use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\Date\Date;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Registry\Registry;
@@ -213,20 +214,32 @@ abstract class SyncPlugin extends DPCalendarPlugin implements DatabaseAwareInter
 		$extCalendarTable->store();
 	}
 
-	public function onEventsFetch(string $calendarId, ?Date $startDate = null, ?Date $endDate = null, ?Registry $options = null): array
+	public static function getSubscribedEvents(): array
 	{
+		return array_merge(parent::getSubscribedEvents(), [
+			'onEventsSync'          => 'onEventsSync',
+			'onCalendarAfterDelete' => 'onCalendarAfterDelete',
+		]);
+	}
+
+	public function onEventsFetch(EventsFetchEvent $event): void
+	{
+		// The events are synced into the database
 		if ($this->params->get('cache', 1) == 2) {
-			return [];
+			return;
 		}
 
-		return parent::onEventsFetch($calendarId, $startDate, $endDate, $options);
+		parent::onEventsFetch($event);
 	}
 
 	/**
 	 * Function to force a sync.
 	 */
-	public function onEventsSync(?string $plugin = null, ?array $ids = []): void
+	public function onEventsSync(EventsSyncEvent $event): void
 	{
+		$plugin = $event->getPlugin();
+		$ids    = $event->getCalendarIds();
+
 		// Only do a sync when enabled in the plugin
 		if ($this->params->get('cache', 1) != 2) {
 			return;
@@ -246,8 +259,10 @@ abstract class SyncPlugin extends DPCalendarPlugin implements DatabaseAwareInter
 		}
 	}
 
-	public function onCalendarAfterDelete(ExtcalendarTable $calendar): void
+	public function onCalendarAfterDelete(CalendarAfterDeleteEvent $event): void
 	{
+		$calendar = $event->getCalendar();
+
 		if ($calendar->plugin !== $this->_name) {
 			return;
 		}

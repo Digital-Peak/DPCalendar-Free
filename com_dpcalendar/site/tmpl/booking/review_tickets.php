@@ -30,7 +30,7 @@ foreach ($this->tickets as $sortedTickets) {
 			</div>
 			<div class="dp-control__input">
 				<a href="<?php echo $this->router->getEventRoute($ticket->event_id, $ticket->event_calid); ?>" class="dp-link">
-					<?php echo $ticket->event_title; ?> [
+					<?php echo $this->escape($ticket->event_title); ?> [
 					<?php echo $this->dateHelper->getDateStringFromEvent(
 						$ticket,
 						$this->params->get('event_date_format', 'd.m.Y'),

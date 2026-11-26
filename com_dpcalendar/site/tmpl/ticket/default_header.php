@@ -8,6 +8,7 @@
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\HTML\Block\Icon;
+use Joomla\CMS\Session\Session;
 
 $token = $this->input->get('token') ? '&token=' . $this->input->get('token') : '';
 ?>
@@ -17,6 +18,14 @@ $token = $this->input->get('token') ? '&token=' . $this->input->get('token') : '
 			data-href="<?php echo $this->router->route('index.php?option=com_dpcalendar&view=booking&layout=confirm&uid=' . $this->booking->uid . $token); ?>">
 			<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::NEXT]); ?>
 			<?php echo $this->translate('COM_DPCALENDAR_VIEW_BOOKING_CONFIRM_BUTTON' . ($this->booking->price ? '_PAY' : '')); ?>
+		</button>
+	<?php } ?>
+	<?php if ($this->ticket->state == 1 && $this->booking->state == 1 && !$this->user->guest
+		&& ($this->event->created_by == $this->user->id || $this->user->authorise('dpcalendar.admin.book', 'com_dpcalendar.category.' . $this->event->catid))) { ?>
+		<button type="button" class="dp-button dp-button-action dp-button-checkin"
+			data-href="<?php echo $this->router->route('index.php?option=com_dpcalendar&task=ticket.checkin&uid=' . $this->ticket->uid . '&' . Session::getFormToken() . '=1'); ?>">
+			<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::OK]); ?>
+			<?php echo $this->translate('COM_DPCALENDAR_VIEW_TICKETS_ACTION_CHECKIN'); ?>
 		</button>
 	<?php } ?>
 	<?php if ($this->ticket->state == 1) { ?>
@@ -52,12 +61,12 @@ $token = $this->input->get('token') ? '&token=' . $this->input->get('token') : '
 	</button>
 	<?php if ($this->booking->state == 5) { ?>
 		<button type="button" class="dp-button dp-button-action dp-button-invite-accept"
-			data-href="<?php echo \DigitalPeak\Component\DPCalendar\Site\Helper\RouteHelper::getInviteChangeRoute($this->booking, true, false); ?>">
+			data-href="<?php echo \DigitalPeak\Component\DPCalendar\Site\Helper\RouteHelper::getInviteChangeRoute($this->booking, true, false, true); ?>">
 			<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::OK]); ?>
 			<?php echo $this->translate('COM_DPCALENDAR_VIEW_BOOKING_INVITE_ACCEPT'); ?>
 		</button>
 		<button type="button" class="dp-button dp-button-action dp-button-invite-decline"
-			data-href="<?php echo \DigitalPeak\Component\DPCalendar\Site\Helper\RouteHelper::getInviteChangeRoute($this->booking, false, false); ?>">
+			data-href="<?php echo \DigitalPeak\Component\DPCalendar\Site\Helper\RouteHelper::getInviteChangeRoute($this->booking, false, false, true); ?>">
 			<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::OK]); ?>
 			<?php echo $this->translate('COM_DPCALENDAR_VIEW_BOOKING_INVITE_DECLINE'); ?>
 		</button>

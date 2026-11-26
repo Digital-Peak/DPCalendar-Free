@@ -10,6 +10,7 @@ namespace DigitalPeak\Component\DPCalendar\Site\Model;
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -71,7 +72,7 @@ class EventModel extends ItemModel
 		if (!isset($this->_item[$pk])) {
 			if ($pk !== '' && $pk !== '0' && !is_numeric($pk)) {
 				PluginHelper::importPlugin('dpcalendar');
-				$tmp = Factory::getApplication()->triggerEvent('onEventFetch', [$pk]);
+				$tmp = $this->getDispatcher()->dispatch('onEventFetch', new EventFetchEvent('onEventFetch', ['eventId' => $pk]))->getArgument('result', []);
 				if (!empty($tmp)) {
 					$tmp[0]->params   = new Registry($tmp[0]->params);
 					$this->_item[$pk] = $tmp[0];
@@ -80,7 +81,7 @@ class EventModel extends ItemModel
 				}
 			} else {
 				$db     = $this->getDatabase();
-				$query  = $db->getQuery(true);
+				$query  = $db->createQuery();
 				$groups = $user->getAuthorisedViewLevels();
 
 				// Sqlsrv changes
@@ -205,11 +206,11 @@ class EventModel extends ItemModel
 
 				$data->hostContacts = [];
 				if ($data->host_ids) {
-					$query = $this->getDatabase()->getQuery(true);
+					$query = $this->getDatabase()->createQuery();
 					$query->select('id, catid, alias, name, user_id')->from('#__contact_details')
 					->where('(published = 1 or published is null)')
 					->where('(language in (' . $db->quote(Factory::getApplication()->getLanguage()->getTag()) . ',' . $db->quote('*') . ') OR language IS NULL)')
-					->where('user_id in (' . $data->host_ids . ')');
+					->whereIn('user_id', ArrayHelper::toInteger(explode(',', (string)$data->host_ids)));
 					$this->getDatabase()->setQuery($query);
 
 					$data->hostContacts = $db->loadObjectList();

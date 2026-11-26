@@ -13,6 +13,10 @@ use DigitalPeak\Component\DPCalendar\Administrator\Calendar\Calendar;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
 use DigitalPeak\Component\DPCalendar\Site\Model\EventsModel;
 use Joomla\CMS\Application\CMSApplication;
+use Joomla\CMS\Event\Content\AfterDisplayEvent;
+use Joomla\CMS\Event\Content\AfterTitleEvent;
+use Joomla\CMS\Event\Content\BeforeDisplayEvent;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Form\Form;
 use Joomla\Utilities\ArrayHelper;
 
@@ -151,24 +155,24 @@ trait CalendarViewTrait
 		// For some plugins
 		$calendar->text = $calendar->getDescription();
 
-		$this->app->triggerEvent('onContentPrepare', ['com_dpcalendar.categories', $calendar, $calendar->getParams(), 0]);
+		$this->getDispatcher()->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.categories', 'subject' => $calendar, 'params' => $calendar->getParams(), 'page' => 0]));
 
-		$results = $this->app->triggerEvent(
+		$results = $this->getDispatcher()->dispatch(
 			'onContentAfterTitle',
-			['com_dpcalendar.categories', &$calendar, &$this->params, 0]
-		);
+			new AfterTitleEvent('onContentAfterTitle', ['context' => 'com_dpcalendar.categories', 'subject' => $calendar, 'params' => $this->params, 'page' => 0])
+		)->getArgument('result', []);
 		$calendar->event->afterDisplayTitle = trim(implode("\n", $results));
 
-		$results = $this->app->triggerEvent(
+		$results = $this->getDispatcher()->dispatch(
 			'onContentBeforeDisplay',
-			['com_dpcalendar.categories', &$calendar, &$this->params, 0]
-		);
+			new BeforeDisplayEvent('onContentBeforeDisplay', ['context' => 'com_dpcalendar.categories', 'subject' => $calendar, 'params' => $this->params, 'page' => 0])
+		)->getArgument('result', []);
 		$calendar->event->beforeDisplayContent = trim(implode("\n", $results));
 
-		$results = $this->app->triggerEvent(
+		$results = $this->getDispatcher()->dispatch(
 			'onContentAfterDisplay',
-			['com_dpcalendar.categories', &$calendar, &$this->params, 0]
-		);
+			new AfterDisplayEvent('onContentAfterDisplay', ['context' => 'com_dpcalendar.categories', 'subject' => $calendar, 'params' => $this->params, 'page' => 0])
+		)->getArgument('result', []);
 		$calendar->event->afterDisplayContent = trim(implode("\n", $results));
 
 		if ($calendar->text === '' || $calendar->text === '0') {

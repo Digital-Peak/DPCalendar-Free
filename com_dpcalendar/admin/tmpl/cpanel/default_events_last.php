@@ -7,7 +7,7 @@
 
 \defined('_JEXEC') or die();
 
-use Joomla\CMS\Factory;
+use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 ?>
 <div class="com-dpcalendar-cpanel__new-events">
 	<h3 class="dp-heading">
@@ -21,7 +21,7 @@ use Joomla\CMS\Factory;
 					true
 				); ?>
 				<a href="index.php?option=com_dpcalendar&view=event&e_id=<?php echo $event->id; ?>" class="dp-link">
-					<?php echo $event->title; ?>
+					<?php echo $this->escape($event->title); ?>
 				</a>
 				<div class="dp-information dp-grid">
 					<span class="dp-information__label"><?php echo $this->translate('JGLOBAL_FIELD_MODIFIED_LABEL'); ?>: </span>
@@ -29,7 +29,7 @@ use Joomla\CMS\Factory;
 				</div>
 				<div class="dp-information dp-grid">
 					<span class="dp-information__label"><?php echo $this->translate('JGLOBAL_FIELD_MODIFIED_BY_LABEL'); ?>: </span>
-					<span class="dp-information__content"><?php echo Factory::getUser($event->modified_by)->name; ?></span>
+					<span class="dp-information__content"><?php echo $this->escape(DPCalendarHelper::getUser((int)$event->modified_by)->name); ?></span>
 				</div>
 			</div>
 		<?php } ?>

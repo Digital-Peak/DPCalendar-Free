@@ -17,6 +17,8 @@ class CaldavController extends BaseController
 {
 	public function sync(): bool
 	{
+		$this->checkToken('request');
+
 		$users = $this->getModel()->syncUsers();
 
 		$msg = \sprintf(Text::_('COM_DPCALENDAR_CONTROLLER_CALDAV_SYNC_SUCCESS'), $users);

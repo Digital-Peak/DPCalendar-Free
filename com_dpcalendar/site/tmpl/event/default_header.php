@@ -11,7 +11,6 @@ use DigitalPeak\Component\DPCalendar\Administrator\Helper\Booking;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\Component\DPCalendar\Administrator\HTML\Block\Icon;
 use DigitalPeak\Component\DPCalendar\Site\Helper\RouteHelper;
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Session\Session;
@@ -29,9 +28,9 @@ $copyFormat = $event->all_day ? 'Ymd' : 'Ymd\THis';
 if ($event->all_day) {
 	$endDate->modify('+1 day');
 }
-$googleUrl = 'http://www.google.com/calendar/render?action=TEMPLATE&text=' . urlencode((string) $event->title);
+$googleUrl = 'http://www.google.com/calendar/render?action=TEMPLATE&text=' . urlencode((string)$event->title);
 $googleUrl .= '&dates=' . $startDate->format($copyFormat, true) . '%2F' . $endDate->format($copyFormat, true);
-$googleUrl .= '&location=' . urlencode((string) $this->app->bootComponent('dpcalendar')->getMVCFactory()->createModel('Geo','Administrator')->format($event->locations));
+$googleUrl .= '&location=' . urlencode((string)$this->app->bootComponent('dpcalendar')->getMVCFactory()->createModel('Geo','Administrator')->format($event->locations));
 $googleUrl .= '&details=' . urlencode((string) HTMLHelper::_('string.truncate', $event->description, 200));
 $googleUrl .= '&hl=' . DPCalendarHelper::getFrLanguage() . '&ctz=' . $startDate->getTimezone()->getName();
 $googleUrl .= '&sf=true&output=xml';
@@ -42,10 +41,10 @@ $checkinUrl = 'index.php?option=com_dpcalendar&task=event.checkin';
 $checkinUrl .= '&e_id=' . $event->id;
 $checkinUrl .= '&' . Session::getFormToken() . '=1';
 
-$return = Uri::getInstance(!empty($_SERVER['HTTP_REFERER']) && (str_contains((string) $_SERVER['HTTP_REFERER'], 'layout=edit') === 0 || str_contains((string) $_SERVER['HTTP_REFERER'], 'layout=edit') === false) ?
+$return = Uri::getInstance(!empty($_SERVER['HTTP_REFERER']) && (str_contains((string)$_SERVER['HTTP_REFERER'], 'layout=edit') === 0 || str_contains((string)$_SERVER['HTTP_REFERER'], 'layout=edit') === false) ?
 	$_SERVER['HTTP_REFERER'] : 'index.php?ItemId=' . $this->input->getInt('Itemid', 0));
 
-$deleteUrl = 'index.php?option=com_dpcalendar&task=event.delete';
+$deleteUrl = 'index.php?option=com_dpcalendar&task=event.delete&' . Session::getFormToken() . '=1';
 if ($tmpl = $this->input->getWord('tmpl')) {
 	$deleteUrl .= '&tmpl=' . $tmpl;
 	$return->setVar('option', 'com_dpcalendar');
@@ -105,7 +104,7 @@ $this->translator->translateJS('COM_DPCALENDAR_CONFIRM_DELETE');
 		<?php if ($event->checked_out && $this->user->id != $event->checked_out) { ?>
 			<?php $this->app->enqueueMessage(
 				// @phpstan-ignore-next-line
-				Text::sprintf('COM_DPCALENDAR_VIEW_EVENT_CHECKED_OUT_BY', Factory::getUser($event->checked_out)->name),
+				Text::sprintf('COM_DPCALENDAR_VIEW_EVENT_CHECKED_OUT_BY', DPCalendarHelper::getUser((int)$event->checked_out)->name),
 				'warning'
 			); ?>
 		<?php } ?>

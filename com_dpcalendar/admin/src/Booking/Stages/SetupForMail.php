@@ -16,11 +16,13 @@ use DigitalPeak\Component\DPCalendar\Administrator\Pipeline\StageInterface;
 use DigitalPeak\Component\DPCalendar\Administrator\Translator\Translator;
 use DigitalPeak\Component\DPCalendar\Site\Helper\RouteHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
+use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
 class SetupForMail implements StageInterface
 {
-	public function __construct(private readonly CMSApplicationInterface $application, private readonly Registry $params)
+	public function __construct(private readonly CMSApplicationInterface $application, private readonly Registry $params, private readonly DispatcherInterface $dispatcher)
 	{
 	}
 
@@ -73,7 +75,7 @@ class SetupForMail implements StageInterface
 		if (!empty($payload->eventsWithTickets)) {
 			foreach ($payload->eventsWithTickets as $event) {
 				$event->text = $event->description;
-				$this->application->triggerEvent('onContentPrepare', ['com_dpcalendar.event', &$event, &$params, 0]);
+				$this->dispatcher->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $params, 'page' => 0]));
 				$event->description = $event->text;
 			}
 		}

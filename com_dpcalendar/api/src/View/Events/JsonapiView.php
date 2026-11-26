@@ -10,7 +10,7 @@ namespace DigitalPeak\Component\DPCalendar\Api\View\Events;
 \defined('_JEXEC') or die;
 
 use DigitalPeak\Component\DPCalendar\Api\Serializer\DPCalendar;
-use Joomla\CMS\Factory;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\MVC\View\JsonApiView as BaseApiView;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
@@ -141,7 +141,7 @@ class JsonapiView extends BaseApiView
 		PluginHelper::importPlugin('dpcalendar');
 
 		$item->text = $item->description;
-		Factory::getApplication()->triggerEvent('onContentPrepare', ['com_dpcalendar.event', &$item, &$item->params, 0]);
+		$this->getDispatcher()->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $item, 'params' => $item->params, 'page' => 0]));
 		$item->description = $item->text;
 
 		foreach (FieldsHelper::getFields('com_dpcalendar.event', $item, true) as $field) {

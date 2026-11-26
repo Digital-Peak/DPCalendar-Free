@@ -9,8 +9,11 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Dispatcher;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\BeforeExecuteEvent;
 use Joomla\CMS\Dispatcher\ComponentDispatcher;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Event\DispatcherInterface;
 
 class Dispatcher extends ComponentDispatcher
 {
@@ -34,7 +37,7 @@ class Dispatcher extends ComponentDispatcher
 		}
 
 		PluginHelper::importPlugin('dpcalendar');
-		$this->app->triggerEvent('onDPCalendarBeforeExecute', [$this->input]);
+		Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onDPCalendarBeforeExecute', new BeforeExecuteEvent('onDPCalendarBeforeExecute', ['input' => $this->input]));
 
 		parent::dispatch();
 	}

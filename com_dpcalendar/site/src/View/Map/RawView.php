@@ -59,7 +59,7 @@ class RawView extends BaseView
 			}
 		} else {
 			$menu   = $this->app->getMenu()->getItem($this->input->getInt('Itemid', 0));
-			$params = $menu !== null ? $menu->getParams() : ComponentHelper::getParams('com_dpcalendar');
+			$params = $menu?->getParams() ?? ComponentHelper::getParams('com_dpcalendar');
 			$access = $menu && !empty($menu->access) ? $menu->access : 1;
 		}
 

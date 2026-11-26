@@ -19,6 +19,7 @@ use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Menu\AbstractMenu;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 
 class RouteHelper
@@ -143,9 +144,10 @@ class RouteHelper
 		// Tra to use a bookings menu in back end
 		$uri = self::getUrl($args, false, Factory::getApplication() instanceof AdministratorApplication ? ['bookings' => [0]] : []);
 
-		$url = Route::_($uri->toString(['path', 'query', 'fragment']), false);
+		// Always build a front end link, also when called from the back end or the API
+		$url = Route::link('site', 'index.php' . $uri->toString(['query', 'fragment']), false);
 		if ($full === true) {
-			$url = Uri::getInstance()->toString(['host', 'port', 'scheme']) . Route::_('index.php' . $uri->toString(['query', 'fragment']), false);
+			$url = Uri::getInstance()->toString(['host', 'port', 'scheme']) . $url;
 		}
 
 		// When a booking is created on the back end it contains the administrator part
@@ -177,12 +179,17 @@ class RouteHelper
 		return self::getUrl($args, true);
 	}
 
-	public static function getInviteChangeRoute(\stdClass $booking, ?bool $accept, ?bool $full): string
+	public static function getInviteChangeRoute(\stdClass $booking, ?bool $accept, ?bool $full, bool $formToken = false): string
 	{
 		$args           = [];
 		$args['task']   = 'booking.invite';
 		$args['uid']    = $booking->uid;
 		$args['accept'] = $accept === true ? '1' : '0';
+
+		// Links on a page of the site can directly change the invitation, links in mails need a confirmation
+		if ($formToken) {
+			$args[Session::getFormToken()] = 1;
+		}
 
 		if ($booking->token) {
 			$args['token'] = $booking->token;
@@ -190,9 +197,10 @@ class RouteHelper
 
 		$uri = self::getUrl($args, false);
 
-		$url = Route::_($uri->toString(['path', 'query', 'fragment']), false);
+		// Always build a front end link, also when called from the back end or the API
+		$url = Route::link('site', 'index.php' . $uri->toString(['query', 'fragment']), false);
 		if ($full === true) {
-			$url = Uri::getInstance()->toString(['host', 'port', 'scheme']) . Route::_('index.php' . $uri->toString(['query', 'fragment']), false);
+			$url = Uri::getInstance()->toString(['host', 'port', 'scheme']) . $url;
 		}
 
 		// When a booking is created on the back end it contains the administrator part
@@ -261,9 +269,10 @@ class RouteHelper
 
 		$uri = self::getUrl($args, false);
 
-		$url = Route::_($uri->toString(['path', 'query', 'fragment']), false);
+		// Always build a front end link, also when called from the back end or the API
+		$url = Route::link('site', 'index.php' . $uri->toString(['query', 'fragment']), false);
 		if ($full === true) {
-			$url = Uri::getInstance()->toString(['host', 'port', 'scheme']) . Route::_('index.php' . $uri->toString(['query', 'fragment']), false);
+			$url = Uri::getInstance()->toString(['host', 'port', 'scheme']) . $url;
 		}
 
 		// When a Ticket urls is created on the back end it contains the administrator part
@@ -304,9 +313,10 @@ class RouteHelper
 
 	public static function getTicketDeleteRoute(string $ticketId, ?string $return = null): string
 	{
-		$args         = [];
-		$args['task'] = 'ticketform.delete';
-		$args['t_id'] = $ticketId;
+		$args                          = [];
+		$args['task']                  = 'ticketform.delete';
+		$args['t_id']                  = $ticketId;
+		$args[Session::getFormToken()] = 1;
 
 		if (\in_array($return, [null, '', '0'], true)) {
 			$return = Uri::getInstance()->toString();
@@ -403,9 +413,7 @@ class RouteHelper
 
 					$view = $item->query['view'];
 
-					if (!isset(self::$lookup[$view])) {
-						self::$lookup[$view] = [];
-					}
+					self::$lookup[$view] ??= [];
 
 					$ids = $item->getParams()->get('ids');
 					if (!\is_array($ids) && $ids) {

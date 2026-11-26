@@ -15,7 +15,7 @@ use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 		<?php $discounted = Booking::getPriceWithDiscount((float)$price->value, $this->event); ?>
 		<dl class="dp-description dp-booking-info__price">
 			<dt class="dp-description__label">
-				<?php echo $price->label ?: $this->translate('COM_DPCALENDAR_FIELD_PRICES_LABEL'); ?>
+				<?php echo $this->escape(($price->label ?: $this->translate('COM_DPCALENDAR_FIELD_PRICES_LABEL'))); ?>
 			</dt>
 			<dd class="dp-description__description dp-event-price">
 				<span class="dp-event-price__regular<?php echo $discounted != $price->value ? ' dp-event-price__regular_has-discount' : ''; ?>">

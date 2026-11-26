@@ -14,7 +14,7 @@ $event = $this->displayData['event'];
 <h2 class="dp-event__title" style="background-color: #<?php echo $event->color; ?>;">
 	<a href="<?php echo $this->router->getEventRoute($event->id, $event->catid); ?>" class="dp-event__link dp-link"
 	   style="color: #<?php echo DPCalendarHelper::getOppositeBWColor($event->color); ?>">
-		<?php echo $event->title; ?>
+		<?php echo $this->escape($event->title); ?>
 	</a>
 	<?php if ($event->state == 0) { ?>
 		<span class="dp-event__title_unpublished"><?php echo $this->translate('JUNPUBLISHED'); ?></span>

@@ -333,7 +333,7 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 				// When not full series can be booked and a hard reset should be performed
 				|| ($hardReset && $this->booking_series != 1)) {
 				// Check for tickets
-				$query = $this->getDatabase()->getQuery(true);
+				$query = $this->getDatabase()->createQuery();
 				$query->select('t.id')
 					->from('#__dpcalendar_tickets as t')
 					->join('LEFT', '#__dpcalendar_events as e on e.original_id=' . (int)$this->id)
@@ -527,7 +527,7 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 			$this->populateTags();
 		}
 
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->update('#__dpcalendar_events');
 
 		if (\is_array($this->rooms)) {
@@ -623,6 +623,9 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 
 			return false;
 		}
+
+		// Remove urls with unsafe schemes, eg. javascript:
+		$this->url = DPCalendarHelper::getSafeUrl($this->url);
 
 		// Check for valid name
 		if (!$this->title || trim($this->title) === '') {
@@ -756,19 +759,17 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 
 		$now = DPCalendarHelper::getDate()->toSql();
 
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->update($this->_tbl);
 		$query->set('state = :state')->bind(':state', $state, ParameterType::INTEGER);
 		$query->set('modified = :modified')->bind(':modified', $now);
 		$query->where('(checked_out = 0 OR checked_out = :user)')->bind(':user', $userId, ParameterType::INTEGER);
 
-		// Build the WHERE clause for the primary keys
-		$where = 'id = ' . implode(' OR id = ', $pks);
+		// Build the WHERE clause for the primary keys including the child events, the keys are integers
+		$ids   = implode(',', ArrayHelper::toInteger($pks));
+		$where = '(id IN (' . $ids . ') OR original_id IN (' . $ids . '))';
 
-		// Add child events
-		$where .= ' or original_id = ' . implode(' OR original_id =', $pks);
-
-		$query->where('(' . $where . ')');
+		$query->where($where);
 		$this->getDatabase()->setQuery($query)->execute();
 
 		$model = Factory::getApplication()->bootComponent('dpcalendar')->getMVCFactory()->createModel('Calendar', 'Administrator');
@@ -804,7 +805,7 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 			$ids          = array_merge($ids, array_column($associations, 'id'));
 		}
 
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->update($this->_tbl);
 		$query->set('capacity_used = (capacity_used ' . ($increment ? '+' : '-') . ' 1)');
 		$query->where('(id in (' . implode(',', ArrayHelper::toInteger($ids)) . ') or (original_id = ' . (int)$pk . ' and booking_series = 1))');
@@ -834,9 +835,7 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 			$table = new self($this->getDatabase());
 			$table->bind($child);
 
-			if ($newTags === null) {
-				$newTags = $this->newTags;
-			}
+			$newTags ??= $this->newTags;
 
 			$table->newTags = $newTags;
 			$table->store();

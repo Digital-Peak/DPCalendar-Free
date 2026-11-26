@@ -22,7 +22,7 @@ $this->translator->translateJS('COM_DPCALENDAR_VIEW_BOOKINGFORM_TICKETS_OVERBOOK
 		<div class="dp-event dp-event_<?php echo $instance->id == $this->event->id ? 'original' : 'instance'; ?>"
 			 data-event-id="<?php echo $instance->id; ?>" data-ticket-count="<?php echo $instance->ticket_count; ?>">
 			<h2 class="dp-heading">
-				<span class="dp-event__title"><?php echo $instance->title; ?></span>
+				<span class="dp-event__title"><?php echo $this->escape($instance->title); ?></span>
 				<span class="dp-event__date">
 						<?php $dateData = $instance->booking_series != 1 || !$instance->series_min_start_date ? $instance :
 							(object)[

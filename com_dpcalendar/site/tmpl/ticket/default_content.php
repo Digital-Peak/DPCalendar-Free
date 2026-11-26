@@ -14,7 +14,7 @@ $ticket = $this->ticket;
 $event  = $this->event;
 ?>
 <div class="com-dpcalendar-ticket__content dp-ticket">
-	<h3 class="dp-heading"><?php echo $event->title; ?></h3>
+	<h3 class="dp-heading"><?php echo $this->escape($event->title); ?></h3>
 	<dl class="dp-description">
 		<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_DATE'); ?></dt>
 		<dd class="dp-description__description">
@@ -32,7 +32,7 @@ $event  = $this->event;
 				<?php foreach ($event->locations as $location) { ?>
 					<div class="dp-location">
 						<a href="<?php echo $this->router->getLocationRoute($location->id); ?>" class="dp-link">
-							<?php echo $location->title; ?>
+							<?php echo $this->escape($location->title); ?>
 						</a>
 					</div>
 				<?php } ?>
@@ -48,7 +48,7 @@ $event  = $this->event;
 		<dl class="dp-description">
 			<dt class="dp-description__label"><?php echo $this->translate('COM_DPCALENDAR_TICKET_FIELD_TYPE_LABEL'); ?></dt>
 			<dd class="dp-description__description">
-				<span class="dp-ticket__type-label"><?php echo $ticket->price_label; ?></span>
+				<span class="dp-ticket__type-label"><?php echo $this->escape($ticket->price_label); ?></span>
 				<span class="dp-ticket__type-description"><?php echo $ticket->price_description; ?></span>
 			</dd>
 		</dl>

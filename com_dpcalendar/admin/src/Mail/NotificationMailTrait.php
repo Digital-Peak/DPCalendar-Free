@@ -66,7 +66,7 @@ trait NotificationMailTrait
 			}
 
 			[$id]   = explode('.', $action);
-			$mailer = new MustacheMailTemplate($action, [$id . 's' => $items] + $templateData);
+			$mailer = new MustacheMailTemplate($action, [$id . 's' => $items] + $templateData, $this->getDispatcher());
 
 			if ($customSender) {
 				$mailer->getMailerInstance()->setSender($customSender);
@@ -130,7 +130,8 @@ trait NotificationMailTrait
 
 			$mailer = new MustacheMailTemplate(
 				str_replace('.', '.author.', $action),
-				$mailer->getTemplateData()
+				$mailer->getTemplateData(),
+				$this->getDispatcher()
 			);
 
 			if ($customSender) {

@@ -24,7 +24,7 @@ class DPAuthorField extends ListField
 
 		// Construct the query
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 					->select('u.id AS value, u.name AS text')
 					->from('#__users AS u')
 					->join('INNER', '#__' . $this->element['table_name'] . ' AS c ON c.' . $authorField . ' = u.id')

@@ -27,7 +27,7 @@ if ($discounts === []) {
 	<?php foreach ($discounts as $discount) { ?>
 		<div class="dp-user-discount">
 			<span class="dp-user-discount__label">
-				<?php echo $discount->label ?: $this->translate('COM_DPCALENDAR_FIELD_USER_DISCOUNT_LABEL'); ?>
+				<?php echo $this->escape(($discount->label ?: $this->translate('COM_DPCALENDAR_FIELD_USER_DISCOUNT_LABEL'))); ?>
 			</span>
 			<span class="dp-user-discount__content">
 				<?php echo $discount->type == 'value' ? DPCalendarHelper::renderPrice($discount->value) : $discount->value . '%'; ?>

@@ -17,7 +17,7 @@ if (!$this->event->tickets_discount) {
 	<?php foreach ($this->event->tickets_discount as $discount) { ?>
 		<div class="dp-tickets-discount">
 			<span class="dp-tickets-discount__label">
-				<?php echo $discount->label ?: sprintf($this->translate('COM_DPCALENDAR_VIEW_EVENT_MULTIPLE_TICKETS_DISCOUNT_TEXT'), $discount->amount); ?>
+				<?php echo $this->escape(($discount->label ?: sprintf($this->translate('COM_DPCALENDAR_VIEW_EVENT_MULTIPLE_TICKETS_DISCOUNT_TEXT'), $discount->amount))); ?>
 			</span>
 			<span class="dp-tickets-discount__content">
 				<?php echo $discount->type == 'value' ? DPCalendarHelper::renderPrice($discount->value) : $discount->value . '%'; ?>

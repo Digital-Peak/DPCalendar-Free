@@ -9,6 +9,10 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Plugin;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\LoadInvoiceEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\PaymentCallBackEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\PaymentNewEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\PaymentProvidersEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\Component\DPCalendar\Administrator\HTML\Document\HtmlDocument;
 use DigitalPeak\Component\DPCalendar\Administrator\Translator\Translator;
@@ -21,13 +25,16 @@ use Joomla\CMS\Layout\LayoutHelper as LayoutLayoutHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Event\DispatcherInterface;
+use Joomla\Event\DispatcherAwareInterface;
+use Joomla\Event\DispatcherAwareTrait;
+use Joomla\Event\SubscriberInterface;
 
 /**
  * Base plugin for all payment gateway plugins of DPCalendar.
  */
-abstract class PaymentPlugin extends CMSPlugin implements ClientFactoryAwareInterface
+abstract class PaymentPlugin extends CMSPlugin implements DispatcherAwareInterface, ClientFactoryAwareInterface, SubscriberInterface
 {
+	use DispatcherAwareTrait;
 	use ClientFactoryAwareTrait;
 
 	/**
@@ -43,11 +50,6 @@ abstract class PaymentPlugin extends CMSPlugin implements ClientFactoryAwareInte
 	 * @var bool
 	 */
 	protected $autoloadLanguage = true;
-
-	public function __construct(DispatcherInterface $dispatcher, array $config = [])
-	{
-		parent::__construct($dispatcher, $config);
-	}
 
 	/**
 	 * Method to finish the transaction. Returns the data for the booking with transaction information.
@@ -140,14 +142,73 @@ abstract class PaymentPlugin extends CMSPlugin implements ClientFactoryAwareInte
 	 * The function is called when the start page of the payment gateway should be displayed.
 	 * Some setup stuff can be done here.
 	 */
-	public function onDPPaymentNew(\stdClass $booking): false|string
+	public static function getSubscribedEvents(): array
+	{
+		return [
+			'onDPPaymentNew'          => 'onDPPaymentNew',
+			'onDPCalendarLoadInvoice' => 'onDPCalendarLoadInvoice',
+			'onDPPaymentCallBack'     => 'onDPPaymentCallBack',
+			'onDPPaymentProviders'    => 'onDPPaymentProviders',
+		];
+	}
+
+	public function onDPPaymentNew(PaymentNewEvent $event): void
+	{
+		$booking = $event->getBooking();
+		if (!$this->getProviderForBooking($booking) instanceof \stdClass) {
+			return;
+		}
+
+		$output = $this->startPayment($booking);
+		if ($output !== false) {
+			$event->addResult($output);
+		}
+	}
+
+	public function onDPCalendarLoadInvoice(LoadInvoiceEvent $event): void
+	{
+		$invoice = $this->loadInvoice($event->getBooking());
+		if ($invoice !== null) {
+			$event->addResult($invoice);
+		}
+	}
+
+	public function onDPPaymentCallBack(PaymentCallBackEvent $event): void
+	{
+		$booking = $event->getBooking();
+		if (!$this->getProviderForBooking($booking) instanceof \stdClass) {
+			return;
+		}
+
+		$event->addResult($this->processCallBack($booking, $event->getData()));
+	}
+
+	public function onDPPaymentProviders(PaymentProvidersEvent $event): void
+	{
+		$event->addResult($this->getPaymentProviders());
+	}
+
+	/**
+	 * Returns the payment provider of this plugin the booking belongs to.
+	 */
+	protected function getProviderForBooking(\stdClass $booking): ?\stdClass
+	{
+		$provider = array_filter($this->getPaymentProviders(), static fn ($p): bool => $p->id == $booking->payment_provider);
+
+		return $provider === [] ? null : reset($provider);
+	}
+
+	/**
+	 * Starts the payment and returns the output of the payment gateway.
+	 */
+	protected function startPayment(\stdClass $booking): false|string
 	{
 		$app = $this->getApplication();
 		if (!$app instanceof CMSWebApplicationInterface) {
 			return false;
 		}
 
-		$provider = array_filter($this->onDPPaymentProviders(), static fn ($p): bool => $p->id == $booking->payment_provider);
+		$provider = array_filter($this->getPaymentProviders(), static fn ($p): bool => $p->id == $booking->payment_provider);
 		if ($provider === []) {
 			return false;
 		}
@@ -171,9 +232,9 @@ abstract class PaymentPlugin extends CMSPlugin implements ClientFactoryAwareInte
 	/**
 	 * The function is called to generate the invoice.
 	 */
-	public function onDPCalendarLoadInvoice(\stdClass $booking): ?array
+	protected function loadInvoice(\stdClass $booking): ?array
 	{
-		$provider = array_filter($this->onDPPaymentProviders(), static fn ($p): bool => $p->id == $booking->payment_provider);
+		$provider = array_filter($this->getPaymentProviders(), static fn ($p): bool => $p->id == $booking->payment_provider);
 		if ($provider === []) {
 			return null;
 		}
@@ -184,7 +245,7 @@ abstract class PaymentPlugin extends CMSPlugin implements ClientFactoryAwareInte
 	/**
 	 * Callback function when a booking is processed by the payment provider.
 	 */
-	public function onDPPaymentCallBack(\stdClass $booking, array $data): bool
+	protected function processCallBack(\stdClass $booking, array $data): bool
 	{
 		$app = $this->getApplication();
 		if (!$app instanceof CMSWebApplicationInterface) {
@@ -194,7 +255,7 @@ abstract class PaymentPlugin extends CMSPlugin implements ClientFactoryAwareInte
 		$factory = $app->bootComponent('dpcalendar')->getMVCFactory();
 
 		try {
-			$provider = array_filter($this->onDPPaymentProviders(), static fn ($p): bool => $p->id == $booking->payment_provider);
+			$provider = array_filter($this->getPaymentProviders(), static fn ($p): bool => $p->id == $booking->payment_provider);
 			if ($provider === []) {
 				return false;
 			}
@@ -258,7 +319,7 @@ abstract class PaymentPlugin extends CMSPlugin implements ClientFactoryAwareInte
 	/**
 	 * Get the payment providers of the plugin.
 	 */
-	public function onDPPaymentProviders(): array
+	protected function getPaymentProviders(): array
 	{
 		if (!$this->params->get('providers')) {
 			return [];

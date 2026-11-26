@@ -9,11 +9,13 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Field;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\PaymentProvidersEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Event\DispatcherInterface;
 
 class DppaymentproviderField extends ListField
 {
@@ -25,7 +27,7 @@ class DppaymentproviderField extends ListField
 
 		PluginHelper::importPlugin('dpcalendarpay');
 
-		foreach (Factory::getApplication()->triggerEvent('onDPPaymentProviders') as $pluginProviders) {
+		foreach (Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onDPPaymentProviders', new PaymentProvidersEvent('onDPPaymentProviders'))->getArgument('result', []) as $pluginProviders) {
 			foreach ($pluginProviders as $provider) {
 				$options[] = HTMLHelper::_(
 					'select.option',

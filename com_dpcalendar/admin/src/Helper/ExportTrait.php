@@ -11,6 +11,7 @@ use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
 use DigitalPeak\Component\DPCalendar\Administrator\Field\DpcfieldsField;
 use DigitalPeak\Component\DPCalendar\Administrator\View\BaseView;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Form\Field\SubformField;
 use Joomla\CMS\Form\FormFactoryAwareTrait;
 use Joomla\CMS\MVC\Model\ListModel;
@@ -38,6 +39,12 @@ trait ExportTrait
 					}
 
 					return $this->getDPCalendar()->getMVCFactory()->createModel('Geo', 'Administrator')->format($event->locations);
+				case 'location_titles':
+					if (empty($event->locations)) {
+						return '';
+					}
+
+					return implode(', ', array_map(static fn ($location) => $location->title, $event->locations));
 				case 'start_date':
 				case 'end_date':
 					return DPCalendarHelper::getDate($event->$name)->format($event->all_day ? 'Y-m-d' : 'Y-m-d H:i:s', true);
@@ -288,7 +295,11 @@ trait ExportTrait
 				$item->text = $item->description ?? '';
 			}
 
-			$app->triggerEvent('onContentPrepare', ['com_dpcalendar.' . $name, &$item, &$item->params, 0]);
+			if (empty($item->params) || !$item->params instanceof Registry) {
+				$item->params = new Registry($item->params ?? null);
+			}
+
+			$this->getDispatcher()->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.' . $name, 'subject' => $item, 'params' => $item->params, 'page' => 0]));
 
 			// The line array
 			$line = [];

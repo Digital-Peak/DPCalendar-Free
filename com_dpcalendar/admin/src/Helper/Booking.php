@@ -11,6 +11,10 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Helper;
 
 use chillerlan\QRCode\QRCode;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\AfterCreatePDFEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\AfterCreatePDFFileEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\BeforeCreatePDFEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\LoadInvoiceEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Translator\Translator;
 use DigitalPeak\Component\DPCalendar\Site\Helper\RouteHelper;
 use Dompdf\Canvas;
@@ -19,10 +23,12 @@ use Dompdf\FontMetrics;
 use Dompdf\Options;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Date\Date;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
 class Booking
@@ -66,7 +72,7 @@ class Booking
 	{
 		// Load the payment plugins
 		PluginHelper::importPlugin('dpcalendarpay');
-		$invoice = Factory::getApplication()->triggerEvent('onDPCalendarLoadInvoice', ['booking' => $booking]);
+		$invoice = Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onDPCalendarLoadInvoice', new LoadInvoiceEvent('onDPCalendarLoadInvoice', ['booking' => $booking]))->getArgument('result', []);
 
 		// Set the invoice to the first element when available
 		if (!$invoice || !$invoice[0]) {
@@ -153,7 +159,7 @@ class Booking
 			}
 
 			$event->text = $event->description;
-			$app->triggerEvent('onContentPrepare', ['com_dpcalendar.event', &$event, &$params, 0]);
+			Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $params, 'page' => 0]));
 			$event->description = $event->text;
 
 			$model = $app->bootComponent('dpcalendar')->getMVCFactory()->createModel('Booking', 'Administrator', ['ignore_request' => true]);
@@ -166,11 +172,11 @@ class Booking
 			}
 
 			$booking->text = '';
-			$app->triggerEvent('onContentPrepare', ['com_dpcalendar.booking', &$booking, &$params, 0]);
+			Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.booking', 'subject' => $booking, 'params' => $params, 'page' => 0]));
 
 			if (!isset($ticket->jcfields)) {
 				$ticket->text = '';
-				$app->triggerEvent('onContentPrepare', ['com_dpcalendar.ticket', &$ticket, &$params, 0]);
+				Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.ticket', 'subject' => $ticket, 'params' => $params, 'page' => 0]));
 			}
 
 			$events = [$event];
@@ -252,7 +258,7 @@ class Booking
 	public static function openForCancel(\stdClass $booking, array $states = [1, 4, 8, 10]): bool
 	{
 		// @phpstan-ignore-next-line
-		if (Factory::getUser()->authorise('dpcalendar.admin.book', 'com_dpcalendar')) {
+		if (DPCalendarHelper::getUser()->authorise('dpcalendar.admin.book', 'com_dpcalendar')) {
 			return true;
 		}
 
@@ -398,7 +404,7 @@ class Booking
 		}
 
 		// @phpstan-ignore-next-line
-		$userGroups = Access::getGroupsByUser(Factory::getUser()->id);
+		$userGroups = Access::getGroupsByUser(DPCalendarHelper::getUser()->id);
 		$basePrice  = $discountedPrice;
 		if ($event->user_discount instanceof \stdClass && $userGroupKey !== '-1') {
 			foreach ((array)$event->user_discount as $key => $discount) {
@@ -495,9 +501,9 @@ class Booking
 		$dompdf->setBasePath(JPATH_ROOT);
 
 		PluginHelper::importPlugin('dpcalendarpay');
-		Factory::getApplication()->triggerEvent('onDPCalendarBeforeCreatePDF', [$dompdf, $item]);
+		Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onDPCalendarBeforeCreatePDF', new BeforeCreatePDFEvent('onDPCalendarBeforeCreatePDF', ['pdf' => $dompdf, 'item' => $item]));
 		$dompdf->render();
-		Factory::getApplication()->triggerEvent('onDPCalendarAfterCreatePDF', [$dompdf, $item]);
+		Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onDPCalendarAfterCreatePDF', new AfterCreatePDFEvent('onDPCalendarAfterCreatePDF', ['pdf' => $dompdf, 'item' => $item]));
 
 		if (!str_contains($details, '<footer')) {
 			$dompdf->getCanvas()->page_script(static function (int $pageNumber, int $pageCount, Canvas $canvas, FontMetrics $fontMetrics): void {
@@ -519,7 +525,7 @@ class Booking
 
 			file_put_contents($fileName, $dompdf->output());
 
-			Factory::getApplication()->triggerEvent('onDPCalendarAfterCreatePDFFile', [$dompdf, $fileName, $item]);
+			Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onDPCalendarAfterCreatePDFFile', new AfterCreatePDFFileEvent('onDPCalendarAfterCreatePDFFile', ['pdf' => $dompdf, 'fileName' => $fileName, 'item' => $item]));
 
 			return $fileName;
 		}

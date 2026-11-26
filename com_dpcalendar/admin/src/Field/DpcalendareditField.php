@@ -11,12 +11,14 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Field;
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\ExternalCalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\CategoryField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Event\DispatcherInterface;
 
 class DPCalendareditField extends CategoryField
 {
@@ -42,7 +44,7 @@ class DPCalendareditField extends CategoryField
 
 		if (!$calendar instanceof CalendarInterface || $calendar instanceof ExternalCalendarInterface) {
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = $app->triggerEvent('onCalendarsFetch', [null, empty($calendar->system) ? null : $calendar->system]);
+			$tmp = Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch', ['calendarIds' => null, 'type' => empty($calendar->system) ? null : $calendar->system]))->getArgument('result', []);
 			if (!empty($tmp)) {
 				foreach ($tmp as $calendars) {
 					foreach ($calendars as $externalCalendar) {

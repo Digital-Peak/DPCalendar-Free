@@ -9,12 +9,27 @@ namespace DigitalPeak\Plugin\Actionlog\DPCalendar\Extension;
 
 \defined('_JEXEC') or die();
 
+use Joomla\CMS\Event\Model\AfterDeleteEvent;
+use Joomla\CMS\Event\Model\AfterSaveEvent;
 use Joomla\Component\Actionlogs\Administrator\Plugin\ActionLogPlugin;
+use Joomla\Event\SubscriberInterface;
 
-class DPCalendar extends ActionLogPlugin
+class DPCalendar extends ActionLogPlugin implements SubscriberInterface
 {
-	public function onContentAfterSave(string $context, mixed $item, bool $isNew): void
+	public static function getSubscribedEvents(): array
 	{
+		return [
+			'onContentAfterSave'   => 'onContentAfterSave',
+			'onContentAfterDelete' => 'onContentAfterDelete',
+		];
+	}
+
+	public function onContentAfterSave(AfterSaveEvent $event): void
+	{
+		$context = $event->getContext();
+		$item    = $event->getItem();
+		$isNew   = $event->getIsNew();
+
 		$message = $this->getMessage($context, $item, $isNew ? 'add' : 'update');
 
 		if ($message === []) {
@@ -24,8 +39,11 @@ class DPCalendar extends ActionLogPlugin
 		$this->addLog([$message], $isNew ? 'PLG_SYSTEM_ACTIONLOGS_CONTENT_ADDED' : 'PLG_SYSTEM_ACTIONLOGS_CONTENT_UPDATED', $context);
 	}
 
-	public function onContentAfterDelete(string $context, mixed $item): void
+	public function onContentAfterDelete(AfterDeleteEvent $event): void
 	{
+		$context = $event->getContext();
+		$item    = $event->getItem();
+
 		$message = $this->getMessage($context, $item, 'delete');
 
 		if ($message === []) {

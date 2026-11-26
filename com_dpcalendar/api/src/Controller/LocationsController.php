@@ -26,9 +26,7 @@ class LocationsController extends ApiController
 				continue;
 			}
 
-			if (!isset($data['com_fields'])) {
-				$data['com_fields'] = [];
-			}
+			$data['com_fields'] ??= [];
 
 			$data['com_fields'][$field->name] = $data[$field->name];
 

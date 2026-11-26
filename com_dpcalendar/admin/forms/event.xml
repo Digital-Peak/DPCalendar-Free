@@ -12,7 +12,7 @@
 		<field name="color" type="color" maxlength="6" size="6"
 			label="COM_DPCALENDAR_FIELD_COLOR_LABEL" description="COM_DPCALENDAR_FIELD_COLOR_DESC"/>
 
-		<field name="url" type="url" class="dp-form-input"
+		<field name="url" type="url" filter="url" validate="url" schemes="http,https" relative="true" class="dp-form-input"
 			label="COM_DPCALENDAR_FIELD_URL_LABEL" description="COM_DPCALENDAR_FIELD_URL_DESC"/>
 
 		<field name="start_date" type="datetimechooser" default="NOW" required="true" datepair="end_date" validate="minmaxtime"

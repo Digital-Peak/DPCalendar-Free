@@ -16,9 +16,9 @@ if (!$this->event->hosts || !$this->params->get('event_show_hosts', '1')) {
 	<dd class="dp-description__description">
 		<?php foreach ($this->event->hosts as $index => $host) { ?>
 			<?php if (!empty($host->link)) { ?>
-				<a href="<?php echo $host->link; ?>" class="dp-link"><?php echo $host->name; ?></a>
+				<a href="<?php echo $host->link; ?>" class="dp-link"><?php echo $this->escape($host->name); ?></a>
 			<?php } else { ?>
-				<?php echo $host->name; ?>
+				<?php echo $this->escape($host->name); ?>
 			<?php } ?>
 			<?php if ($index < (is_countable($this->event->hosts) ? count($this->event->hosts) : 0) - 1) { ?>
 				|

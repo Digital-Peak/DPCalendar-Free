@@ -9,6 +9,7 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Model;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Table\BasicTable;
 use DigitalPeak\Component\DPCalendar\Administrator\Table\ExtcalendarTable;
 use Joomla\CMS\Application\ApplicationHelper;
@@ -148,7 +149,7 @@ class ExtcalendarModel extends AdminModel
 
 		// Clean the DB cache entries from the database
 		PluginHelper::importPlugin('dpcalendar');
-		$tmp = Factory::getApplication()->triggerEvent('onCalendarsFetch');
+		$tmp = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 		if (!empty($tmp)) {
 			$ids = [];
 			foreach ($tmp as $calendars) {

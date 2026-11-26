@@ -16,7 +16,7 @@ if (!$price) {
 
 $currency = Factory::getApplication()->bootComponent('dpcalendar')->getMVCFactory()->createModel('Currency', 'Administrator')->getActualCurrency();
 
-$price = number_format((float)trim((string) $price), 2, $currency->separator, $currency->thousands_separator);
+$price = number_format((float)trim((string)$price), 2, $currency->separator, $currency->thousands_separator);
 
 if ($currency->symbol === '$' || $currency->symbol === '£') {
 	echo htmlentities($currency->symbol . ' ' . $price, ENT_COMPAT, 'UTF-8');

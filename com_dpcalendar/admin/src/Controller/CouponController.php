@@ -19,12 +19,8 @@ class CouponController extends FormController
 	{
 		$data = $this->input->post->get('jform', [], 'array');
 
-		if (!isset($data['calendars'])) {
-			$data['calendars'] = [];
-		}
-		if (!isset($data['users'])) {
-			$data['users'] = [];
-		}
+		$data['calendars'] ??= [];
+		$data['users'] ??= [];
 
 		$this->input->post->set('jform', $data);
 

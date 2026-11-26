@@ -26,7 +26,7 @@ if ($this->event->original_id == '0') {
 			<?php
 	echo sprintf(
  				$this->translate('COM_DPCALENDAR_VIEW_EVENT_GOTO_ORIGINAL'),
- 				$this->router->getEventFormRoute($this->event->original_id, base64_decode((string) $this->returnPage))
+ 				$this->router->getEventFormRoute($this->event->original_id, base64_decode((string)$this->returnPage))
  			);
 	?>
 		</h4>

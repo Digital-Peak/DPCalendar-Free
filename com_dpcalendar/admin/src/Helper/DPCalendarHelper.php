@@ -10,6 +10,7 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Helper;
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Site\Helper\RouteHelper;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
@@ -23,7 +24,11 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\User\User;
+use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 use Mustache\Engine;
 
@@ -65,7 +70,7 @@ class DPCalendarHelper
 		$language = Factory::getApplication()->get('language', 'en-GB');
 
 		// @phpstan-ignore-next-line
-		$user = Factory::getUser();
+		$user = DPCalendarHelper::getUser();
 		if ($user->id) {
 			return $user->getParam('language', $language);
 		}
@@ -299,9 +304,7 @@ class DPCalendarHelper
 
 	public static function renderEvents(?array $events = null, string $output = '', ?Registry $params = null, array $eventParams = []): string
 	{
-		if ($events === null) {
-			$events = [];
-		}
+		$events ??= [];
 
 		if ($params == null) {
 			$params = ComponentHelper::getParams('com_dpcalendar');
@@ -313,7 +316,7 @@ class DPCalendarHelper
 		$return = empty($return) ? '' : Route::_('index.php?Itemid=' . $return, false);
 
 		// @phpstan-ignore-next-line
-		$user = Factory::getUser();
+		$user = DPCalendarHelper::getUser();
 
 		$lastHeading = '';
 
@@ -330,7 +333,7 @@ class DPCalendarHelper
 			$variables['canDelete']  = $calendar instanceof CalendarInterface && ($calendar->canDelete() || ($calendar->canEditOwn() && $event->created_by == $user->id));
 			$variables['deleteLink'] = Route::link(
 				'site',
-				'index.php?option=com_dpcalendar&task=event.delete&e_id=' . $event->id . ($return ? '&return=' . base64_encode($return) : '')
+				'index.php?option=com_dpcalendar&task=event.delete&e_id=' . $event->id . ($return ? '&return=' . base64_encode($return) : '') . '&' . Session::getFormToken() . '=1'
 			);
 
 			$variables['canBook']  = Booking::openForBooking($event);
@@ -441,7 +444,7 @@ class DPCalendarHelper
 			$variables['images'] = $event->images;
 
 			// @phpstan-ignore-next-line
-			$author                  = Factory::getUser($event->created_by);
+			$author                  = DPCalendarHelper::getUser((int)$event->created_by);
 			$variables['author']     = $author->name;
 			$variables['authorMail'] = $author->email;
 			if (!empty($event->created_by_alias)) {
@@ -700,12 +703,12 @@ class DPCalendarHelper
 	public static function canCreateEvent(): bool
 	{
 		// @phpstan-ignore-next-line
-		$user   = Factory::getUser();
+		$user   = DPCalendarHelper::getUser();
 		$canAdd = $user->authorise('core.create', 'com_dpcalendar') || \count($user->getAuthorisedCategories('com_dpcalendar', 'core.create'));
 
 		if (!$canAdd) {
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = Factory::getApplication()->triggerEvent('onCalendarsFetch');
+			$tmp = Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 			if (!empty($tmp)) {
 				foreach ($tmp as $tmpCalendars) {
 					foreach ($tmpCalendars as $calendar) {
@@ -731,7 +734,7 @@ class DPCalendarHelper
 		PluginHelper::importPlugin('captcha');
 
 		// @phpstan-ignore-next-line
-		$userGroups    = Access::getGroupsByUser(Factory::getUser()->id, false);
+		$userGroups    = Access::getGroupsByUser(DPCalendarHelper::getUser()->id, false);
 		$accessCaptcha = array_intersect(self::getComponentParameter('captcha_groups', [1]), $userGroups);
 
 		return PluginHelper::isEnabled('captcha') && $accessCaptcha;
@@ -1034,6 +1037,45 @@ class DPCalendarHelper
 		$yiq   = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
 
 		return ($yiq >= 128) ? '000000' : 'ffffff';
+	}
+
+	/**
+	 * Returns the user with the given id or the current user when no id is given.
+	 * Replaces the deprecated Factory::getUser() function.
+	 */
+	public static function getUser(?int $id = null): User
+	{
+		if ($id === null) {
+			$user = Factory::getApplication()->getIdentity();
+			if ($user instanceof User) {
+				return $user;
+			}
+
+			$id = 0;
+		}
+
+		return Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($id);
+	}
+
+	/**
+	 * Returns the given url when it is safe to be used in a link, otherwise an empty string.
+	 * Only relative urls and the schemes http, https, mailto and tel are allowed, so
+	 * urls like javascript:alert(1) are removed. The returned url is not escaped.
+	 */
+	public static function getSafeUrl(?string $url): string
+	{
+		$url = trim((string)$url);
+		if ($url === '') {
+			return '';
+		}
+
+		// Remove control characters and whitespace which browsers ignore in the scheme
+		$normalized = preg_replace('/[\x00-\x20\x7F]+/', '', $url) ?: '';
+		if (!preg_match('/^([a-z][a-z0-9+.\-]*):/i', $normalized, $matches)) {
+			return $url;
+		}
+
+		return \in_array(strtolower($matches[1]), ['http', 'https', 'mailto', 'tel'], true) ? $url : '';
 	}
 
 	public static function stripEmoji(string $text): string

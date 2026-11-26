@@ -20,28 +20,50 @@ use DigitalPeak\Component\DPCalendar\Site\Model\FormModel;
 use DigitalPeak\Plugin\DPCalendarPay\EInvoice\Extension\EInvoice;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Form\Form;
+use Joomla\CMS\Event\Content\AfterDisplayEvent;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
+use Joomla\CMS\Event\Model\AfterDeleteEvent;
+use Joomla\CMS\Event\Model\BeforeSaveEvent;
+use Joomla\CMS\Event\Model\PrepareFormEvent;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Table\Category;
 use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Event\DispatcherAwareInterface;
+use Joomla\Event\DispatcherAwareTrait;
+use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
-class DPCalendar extends CMSPlugin
+class DPCalendar extends CMSPlugin implements DispatcherAwareInterface, SubscriberInterface
 {
+	use DispatcherAwareTrait;
 	use DatabaseAwareTrait;
 
 	protected $autoloadLanguage = true;
 
-	public function onContentPrepare(string $context, mixed $item): bool
+	public static function getSubscribedEvents(): array
 	{
+		return [
+			'onContentPrepare'      => 'onContentPrepare',
+			'onContentAfterDisplay' => 'onContentAfterDisplay',
+			'onContentAfterDelete'  => 'onContentAfterDelete',
+			'onContentPrepareForm'  => 'onContentPrepareForm',
+			'onExtensionBeforeSave' => 'onExtensionBeforeSave',
+		];
+	}
+
+	public function onContentPrepare(ContentPrepareEvent $event): void
+	{
+		$item = $event->getItem();
+
 		if (empty($item->text)) {
-			return true;
+			return;
 		}
 
 		$app = $this->getApplication();
 		if (!$app instanceof CMSApplicationInterface) {
-			return true;
+			return;
 		}
 
 		$component = $app->bootComponent('dpcalendar');
@@ -131,7 +153,7 @@ class DPCalendar extends CMSPlugin
 				}
 
 				$event->text = $event->description ?: '';
-				$app->triggerEvent('onContentPrepare', ['com_dpcalendar.event', &$event, &$event->params, 0]);
+				$this->getDispatcher()->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $event->params, 'page' => 0]));
 				$event->description = $event->text;
 			}
 			$params = new Registry(ComponentHelper::getParams('com_dpcalendar'));
@@ -158,11 +180,20 @@ class DPCalendar extends CMSPlugin
 
 		// Set the new content
 		$item->text = $content;
-
-		return true;
 	}
 
-	public function onContentAfterDisplay(string $context, mixed $item): string
+	public function onContentAfterDisplay(AfterDisplayEvent $event): void
+	{
+		$output = $this->renderAfterDisplay($event->getContext(), $event->getItem());
+		if ($output !== '') {
+			$event->addResult($output);
+		}
+	}
+
+	/**
+	 * Renders the bookings or the events of the item.
+	 */
+	protected function renderAfterDisplay(string $context, mixed $item): string
 	{
 		$app = $this->getApplication();
 		if (!$app instanceof CMSApplicationInterface) {
@@ -237,10 +268,13 @@ class DPCalendar extends CMSPlugin
 		return $buffer . ob_get_clean();
 	}
 
-	public function onContentAfterDelete(string $context, mixed $item): void
+	public function onContentAfterDelete(AfterDeleteEvent $event): void
 	{
+		$context = $event->getContext();
+		$item    = $event->getItem();
+
 		// Check if it is a category to delete
-		if ($context !== 'com_categories.category') {
+		if ($context !== 'com_categories.category' || !$item instanceof Category) {
 			return;
 		}
 
@@ -258,7 +292,7 @@ class DPCalendar extends CMSPlugin
 		$model = $app->bootComponent('dpcalendar')->getMVCFactory()->createModel('Form', 'Site', ['ignore_request' => true]);
 
 		// Select all events which do belong to the category
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->select('id')->from('#__dpcalendar_events')->where('original_id in (0, -1) and catid=' . (int)$item->id);
 		$this->getDatabase()->setQuery($query);
 
@@ -277,46 +311,45 @@ class DPCalendar extends CMSPlugin
 		}
 	}
 
-	public function onContentPrepareForm(Form $form, mixed $data): bool
+	public function onContentPrepareForm(PrepareFormEvent $event): void
 	{
+		$form = $event->getForm();
 		if ($form->getName() === 'com_fields.field.com_dpcalendar.event') {
 			$form->loadFile(JPATH_PLUGINS . '/content/dpcalendar/forms/tickets.xml');
-			return true;
+			return;
 		}
 
 		$app = $this->getApplication();
 		if (!$app instanceof CMSApplicationInterface) {
-			return true;
+			return;
 		}
 
 		if (!PluginHelper::isEnabled('dpcalendarpay', 'einvoice')) {
-			return true;
+			return;
 		}
 
 		$einvoicePlugin = $app->bootPlugin('einvoice', 'dpcalendarpay');
 		if ($einvoicePlugin instanceof EInvoice) {
-			$einvoicePlugin->onContentPrepareForm($form, $data);
+			$einvoicePlugin->setDispatcher($this->getDispatcher());
+			$einvoicePlugin->onContentPrepareForm($event);
 		}
-
-		return true;
 	}
 
-	public function onExtensionBeforeSave(string $context, mixed $data): bool
+	public function onExtensionBeforeSave(BeforeSaveEvent $event): void
 	{
 		$app = $this->getApplication();
 		if (!$app instanceof CMSApplicationInterface) {
-			return true;
+			return;
 		}
 
 		if (!PluginHelper::isEnabled('dpcalendarpay', 'einvoice')) {
-			return true;
+			return;
 		}
 
 		$einvoicePlugin = $app->bootPlugin('einvoice', 'dpcalendarpay');
 		if ($einvoicePlugin instanceof EInvoice) {
-			$einvoicePlugin->onExtensionBeforeSave($context, $data);
+			$einvoicePlugin->setDispatcher($this->getDispatcher());
+			$einvoicePlugin->onExtensionBeforeSave($event);
 		}
-
-		return true;
 	}
 }

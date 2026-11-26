@@ -221,7 +221,7 @@ class EventsModel extends ListModel
 	{
 		// Create a new query object.
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$user  = $this->getCurrentUser();
 
 		// Select the required fields from the table.
@@ -273,8 +273,8 @@ class EventsModel extends ListModel
 
 		// Implement View Level Access
 		if (!$user->authorise('core.admin', 'com_dpcalendar')) {
-			$groups = implode(',', $user->getAuthorisedViewLevels());
-			$query->where('a.access IN (' . $groups . ')');
+			$groups = implode(',', ArrayHelper::toInteger($user->getAuthorisedViewLevels()));
+			$query->whereIn('a.access', ArrayHelper::toInteger($user->getAuthorisedViewLevels()));
 
 			$query->select(
 				'CASE WHEN a.access_content IN (' . $groups . ") THEN a.title ELSE '" . Text::_('COM_DPCALENDAR_EVENT_BUSY') . "' END as title"
@@ -317,9 +317,7 @@ class EventsModel extends ListModel
 			$query->where('c.lft >= ' . (int)$lft);
 			$query->where('c.rgt <= ' . (int)$rgt);
 		} elseif (\count($calendars) > 1) {
-			$calendars = ArrayHelper::toInteger($calendars);
-			$calendars = implode(',', $calendars);
-			$query->where('a.catid IN (' . $calendars . ')');
+			$query->whereIn('a.catid', ArrayHelper::toInteger($calendars));
 		}
 
 		// Filter on the level
@@ -407,7 +405,7 @@ class EventsModel extends ListModel
 
 		// Join over the associations
 		if (Associations::isEnabled()) {
-			$subQuery = $db->getQuery(true)
+			$subQuery = $db->createQuery()
 				->select('COUNT(asso1.id) > 1')
 				->from('#__associations as asso1')
 				->join('INNER', '#__associations as asso2', 'asso1.key = asso2.key')
@@ -439,7 +437,7 @@ class EventsModel extends ListModel
 	{
 		// Create a new query object.
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		// Construct the query
 		$query->select('u.id AS value, u.name AS text');

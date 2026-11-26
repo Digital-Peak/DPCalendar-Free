@@ -11,6 +11,8 @@ namespace DigitalPeak\Component\DPCalendar\Site\Model;
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\ExternalCalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -69,7 +71,7 @@ class EventsModel extends ListModel
 
 		if (\in_array('root', $categoryIds)) {
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = Factory::getApplication()->triggerEvent('onCalendarsFetch');
+			$tmp = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 			if (!empty($tmp)) {
 				foreach ($tmp as $tmpCalendars) {
 					foreach ($tmpCalendars as $calendar) {
@@ -98,7 +100,7 @@ class EventsModel extends ListModel
 			}
 
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = Factory::getApplication()->triggerEvent('onEventsFetch', [$catId, $startDate, $endDate, $options]);
+			$tmp = $this->getDispatcher()->dispatch('onEventsFetch', new EventsFetchEvent('onEventsFetch', ['calendarId' => $catId, 'startDate' => $startDate, 'endDate' => $endDate, 'options' => $options]))->getArgument('result', []);
 			if (!empty($tmp)) {
 				$containsExternalEvents = true;
 				foreach ($tmp as $events) {
@@ -113,19 +115,16 @@ class EventsModel extends ListModel
 			}
 		}
 		if ($containsExternalEvents) {
-			$dbItems = [];
-			if ($categoryIds !== []) {
-				$dbItems = parent::getItems();
-			}
-			$items = array_merge($dbItems, $items);
-			usort($items, fn (\stdClass $event1, \stdClass $event2): int => $this->compareEvent($event1, $event2));
+			$dbItems = parent::getItems();
+			$items   = array_merge($dbItems, $items);
+			usort($items, $this->compareEvent(...));
 			if ($this->getState('list.limit') > 0) {
 				$items = \array_slice($items, 0, $this->getState('list.limit'));
 			}
 		} else {
 			$items = parent::getItems();
 			if ($items && $this->getState('list.ordering', 'a.start_date') == 'a.start_date') {
-				usort($items, fn (\stdClass $event1, \stdClass $event2): int => $this->compareEvent($event1, $event2));
+				usort($items, $this->compareEvent(...));
 			}
 		}
 
@@ -285,11 +284,11 @@ class EventsModel extends ListModel
 	protected function getListQuery()
 	{
 		$user   = $this->getCurrentUser();
-		$groups = implode(',', $user->getAuthorisedViewLevels());
+		$groups = implode(',', ArrayHelper::toInteger($user->getAuthorisedViewLevels()));
 
 		// Create a new query object.
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		// Select required fields from the categories.
 		$query->select($this->getState('list.select', 'a.*'));
@@ -346,7 +345,7 @@ class EventsModel extends ListModel
 			}
 			if (\in_array('root', $categoryIds)) {
 				PluginHelper::importPlugin('dpcalendar');
-				$tmp = Factory::getApplication()->triggerEvent('onCalendarsFetch');
+				$tmp = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 				if (!empty($tmp)) {
 					foreach ($tmp as $tmpCalendars) {
 						foreach ($tmpCalendars as $calendar) {
@@ -852,7 +851,7 @@ class EventsModel extends ListModel
 		$fieldIds = array_map(fn ($f) => $f->id, $customFields);
 
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 		$query->select('item_id')->from('#__fields_values');
 
 		$conditions = [];

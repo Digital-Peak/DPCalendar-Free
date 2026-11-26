@@ -122,7 +122,7 @@ class TicketsModel extends ListModel
 		$user = $this->getCurrentUser();
 
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		$query->select($this->getState('list.select', 'distinct a.*'));
 		$query->from('#__dpcalendar_tickets AS a');
@@ -164,7 +164,9 @@ class TicketsModel extends ListModel
 		}
 
 		$bookingId = $this->getState('filter.booking_id');
-		if ($bookingId) {
+		if (\is_array($bookingId) && $bookingId !== []) {
+			$query->whereIn('a.booking_id', ArrayHelper::toInteger($bookingId));
+		} elseif ($bookingId) {
 			$query->where('a.booking_id = ' . (int)$bookingId);
 		}
 
@@ -304,7 +306,7 @@ class TicketsModel extends ListModel
 	protected function getStoreId($id = '')
 	{
 		$id .= ':' . $this->getState('filter.search');
-		$id .= ':' . $this->getState('filter.booking_id');
+		$id .= ':' . implode(',', (array)$this->getState('filter.booking_id'));
 		$id .= ':' . implode(',', (array)$this->getState('filter.event_id'));
 
 		return parent::getStoreId($id);

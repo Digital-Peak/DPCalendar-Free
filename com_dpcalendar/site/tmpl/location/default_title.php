@@ -9,5 +9,5 @@
 
 ?>
 <h<?php echo $this->heading + 1; ?> class="com-dpcalendar-location__title dp-heading">
-	<?php echo $this->location->title; ?>
+	<?php echo $this->escape($this->location->title); ?>
 </h<?php echo $this->heading + 1; ?>>

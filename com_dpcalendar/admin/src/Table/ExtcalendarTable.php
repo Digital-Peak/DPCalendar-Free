@@ -9,10 +9,10 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Table;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarAfterDeleteEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Application\ApplicationHelper;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Table\Asset;
@@ -86,7 +86,7 @@ class ExtcalendarTable extends BasicTable
 		if ($success) {
 			// Load the DPCalendar plugins to delete cached events
 			PluginHelper::importPlugin('dpcalendar');
-			Factory::getApplication()->triggerEvent('onCalendarAfterDelete', [$this]);
+			$this->getDispatcher()->dispatch('onCalendarAfterDelete', new CalendarAfterDeleteEvent('onCalendarAfterDelete', ['calendar' => $this]));
 		}
 
 		return $success;

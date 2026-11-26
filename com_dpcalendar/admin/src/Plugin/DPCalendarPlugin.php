@@ -12,6 +12,12 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Plugin;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\ExternalCalendar;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\ExternalCalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\DoActionEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventDeleteEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventFetchEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventSaveEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Extension\DPCalendarComponent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\ThinHTTP\ClientFactoryAwareInterface;
@@ -22,6 +28,7 @@ use Joomla\CMS\Cache\CacheControllerFactoryAwareInterface;
 use Joomla\CMS\Cache\CacheControllerFactoryAwareTrait;
 use Joomla\CMS\Cache\Controller\CallbackController;
 use Joomla\CMS\Date\Date;
+use Joomla\CMS\Event\Model\PrepareFormEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormField;
@@ -29,7 +36,9 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
-use Joomla\Event\DispatcherInterface;
+use Joomla\Event\DispatcherAwareInterface;
+use Joomla\Event\DispatcherAwareTrait;
+use Joomla\Event\SubscriberInterface;
 use Joomla\Filesystem\Folder;
 use Joomla\Registry\Registry;
 use Joomla\String\StringHelper;
@@ -45,8 +54,9 @@ use Sabre\VObject\Reader;
 /**
  * This is the base class for the DPCalendar plugins.
  */
-abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareInterface, CacheControllerFactoryAwareInterface
+abstract class DPCalendarPlugin extends CMSPlugin implements DispatcherAwareInterface, ClientFactoryAwareInterface, CacheControllerFactoryAwareInterface, SubscriberInterface
 {
+	use DispatcherAwareTrait;
 	use ClientFactoryAwareTrait;
 	use CacheControllerFactoryAwareTrait;
 
@@ -58,9 +68,24 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 
 	protected ?array $extCalendarsCache = null;
 
-	public function __construct(DispatcherInterface $dispatcher, array $config = [])
+	/**
+	 * The names of the public methods which can be executed through the onDPCalendarDoAction event.
+	 *
+	 * @var string[]
+	 */
+	protected array $allowedActions = ['import'];
+
+	public static function getSubscribedEvents(): array
 	{
-		parent::__construct($dispatcher, $config);
+		return [
+			'onEventFetch'         => 'onEventFetch',
+			'onEventsFetch'        => 'onEventsFetch',
+			'onCalendarsFetch'     => 'onCalendarsFetch',
+			'onEventSave'          => 'onEventSave',
+			'onEventDelete'        => 'onEventDelete',
+			'onDPCalendarDoAction' => 'onDPCalendarDoAction',
+			'onContentPrepareForm' => 'onContentPrepareForm',
+		];
 	}
 
 	public function setConfig(array $config): void
@@ -114,8 +139,6 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 				}
 			}
 		}
-
-		$start = null;
 		if (\strlen($s) === 8) {
 			$start = DPCalendarHelper::getDate(
 				substr($s, 0, 4) . '-' . substr($s, 4, 2) . '-' . substr($s, 6, 2) . ' 00:00',
@@ -472,10 +495,11 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 		$this->cleanupFormForEdit($calendarId, $form, $data);
 	}
 
-	public function onEventFetch(string $eventId): ?\stdClass
+	public function onEventFetch(EventFetchEvent $event): void
 	{
+		$eventId = $event->getEventId();
 		if (!str_starts_with($eventId, $this->identifier)) {
-			return null;
+			return;
 		}
 
 		$params = $this->params;
@@ -484,7 +508,7 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 		$eventId = str_replace($this->identifier . ':', $this->identifier . '-', $eventId);
 		$id      = explode('-', str_replace($this->identifier . '-', '', (string)$eventId), 2);
 		if (\count($id) < 2 || !is_numeric($id[0])) {
-			return null;
+			return;
 		}
 
 		/** @var CallbackController $cache */
@@ -494,23 +518,34 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 		$cache->options['locking'] = false;
 
 		try {
-			$event = $cache->get(fn (string $eventId, string $calendarId): ?\stdClass => $this->fetchEvent($eventId, $calendarId), [$id[1], $id[0]]);
+			$item = $cache->get(fn (string $eventId, string $calendarId): ?\stdClass => $this->fetchEvent($eventId, $calendarId), [$id[1], $id[0]]);
 			$cache->gc();
-
-			return $event;
 		} catch (\Exception $exception) {
 			$this->log($exception->getMessage());
 
-			return $this->fetchEvent($id[1], $id[0]);
+			$item = $this->fetchEvent($id[1], $id[0]);
+		}
+
+		if ($item !== null) {
+			$event->addResult($item);
 		}
 	}
 
-	public function onEventsFetch(string $calendarId, ?Date $startDate = null, ?Date $endDate = null, ?Registry $options = null): array
+	public function onEventsFetch(EventsFetchEvent $event): void
 	{
+		$calendarId = $event->getCalendarId();
 		if ($calendarId && !str_starts_with($calendarId, $this->identifier)) {
-			return [];
+			return;
 		}
 
+		$event->addResult($this->fetchEventsFromCache($calendarId, $event->getStartDate(), $event->getEndDate(), $event->getOptions()));
+	}
+
+	/**
+	 * Fetches the events of the given calendar through the cache.
+	 */
+	protected function fetchEventsFromCache(string $calendarId, ?Date $startDate = null, ?Date $endDate = null, ?Registry $options = null): array
+	{
 		$params = $this->params;
 
 		$id = str_replace($this->identifier . '-', '', $calendarId !== '' && $calendarId !== '0' ? $calendarId : '');
@@ -548,11 +583,14 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 		return $events;
 	}
 
-	public function onCalendarsFetch(mixed $calendarIds = null, ?string $type = null): array
+	public function onCalendarsFetch(CalendarsFetchEvent $event): void
 	{
+		$type = $event->getType();
 		if (!\in_array($type, [null, '', '0'], true) && $this->identifier !== $type) {
-			return [];
+			return;
 		}
+
+		$calendarIds = $event->getCalendarIds();
 
 		$ids = [];
 		if (!empty($calendarIds)) {
@@ -565,11 +603,11 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 				}
 			}
 			if ($ids === []) {
-				return [];
+				return;
 			}
 		}
 
-		return $this->fetchCalendars($ids);
+		$event->addResult($this->fetchCalendars($ids));
 	}
 
 	/**
@@ -578,7 +616,23 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 	 * This function is dependant when a calendar has canEdit or
 	 * canCreate set to true.
 	 */
-	public function onEventSave(array $data): string
+	public function onEventSave(EventSaveEvent $event): void
+	{
+		$data = $event->getData();
+		if (!str_starts_with((string)($data['catid'] ?? ''), $this->identifier . '-')) {
+			return;
+		}
+
+		$newEventId = $this->saveExternalEvent($data);
+		if ($newEventId !== '') {
+			$event->addResult($newEventId);
+		}
+	}
+
+	/**
+	 * Saves the event data in the external calendar and returns the new event id.
+	 */
+	protected function saveExternalEvent(array $data): string
 	{
 		if (!str_starts_with((string)$data['catid'], $this->identifier . '-')) {
 			return '';
@@ -609,8 +663,6 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 
 			return '';
 		}
-
-		$newEventId = '';
 		if (!isset($data['id']) || empty($data['id'])) {
 			$newEventId = $this->saveEvent('', $calendarId, $data);
 		} else {
@@ -639,7 +691,20 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 	 * This function is dependant when a calendar has canDelete
 	 * set to true.
 	 */
-	public function onEventDelete(string $eventId): bool
+	public function onEventDelete(EventDeleteEvent $event): void
+	{
+		$eventId = $event->getEventId();
+		if (!str_starts_with($eventId, $this->identifier . '-')) {
+			return;
+		}
+
+		$event->addResult($this->deleteExternalEvent($eventId));
+	}
+
+	/**
+	 * Deletes the event with the given id in the external calendar.
+	 */
+	protected function deleteExternalEvent(string $eventId): bool
 	{
 		if (!str_starts_with($eventId, $this->identifier . '-')) {
 			return false;
@@ -669,21 +734,30 @@ abstract class DPCalendarPlugin extends CMSPlugin implements ClientFactoryAwareI
 		return $success;
 	}
 
-	public function onDPCalendarDoAction(string $action, string $pluginName, mixed $data = null): mixed
+	public function onDPCalendarDoAction(DoActionEvent $event): void
 	{
-		if ($this->_name !== $pluginName) {
-			return null;
+		if ($this->_name !== $event->getPlugin()) {
+			return;
 		}
 
-		if (!method_exists($this, $action)) {
-			return null;
+		// Only public methods which are explicitly allowed can be executed as action
+		$action = $event->getAction();
+		if (!\in_array($action, $this->allowedActions, true)
+			|| !method_exists($this, $action)
+			|| !(new \ReflectionMethod($this, $action))->isPublic()) {
+			return;
 		}
 
-		return $this->$action($data);
+		$result = $this->$action($event->getData());
+		if ($result !== null) {
+			$event->addResult($result);
+		}
 	}
 
-	public function onContentPrepareForm(Form $form, mixed $data): void
+	public function onContentPrepareForm(PrepareFormEvent $event): void
 	{
+		$form = $event->getForm();
+		$data = $event->getData();
 		if ($form->getName() != 'com_dpcalendar.event') {
 			return;
 		}

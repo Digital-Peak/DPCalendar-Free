@@ -28,16 +28,16 @@ if ($discounts === []) {
 	<?php foreach ($discounts as $discount) { ?>
 		<div class="dp-earlybird_discount">
 			<span class="dp-earlybird_discount__label">
-				<?php echo $discount->label ?: $this->translate('COM_DPCALENDAR_FIELD_EARLYBIRD_LABEL'); ?>
+				<?php echo $this->escape(($discount->label ?: $this->translate('COM_DPCALENDAR_FIELD_EARLYBIRD_LABEL'))); ?>
 			</span>
 			<span class="dp-earlybird_discount__content">
 				<?php
 				$value = ($discount->type == 'value' ? DPCalendarHelper::renderPrice($discount->value) : $discount->value . '%');
 				$limit = $discount->date;
 				$date  = $this->dateHelper->getDate($this->event->start_date);
-				if (str_starts_with((string) $limit, '-') || str_starts_with((string) $limit, '+')) {
+				if (str_starts_with((string)$limit, '-') || str_starts_with((string)$limit, '+')) {
 					// Relative date
-					$date->modify(str_replace('+', '-', (string) $limit));
+					$date->modify(str_replace('+', '-', (string)$limit));
 				} else {
 					// Absolute date
 					$date = $this->dateHelper->getDate($limit);

@@ -16,7 +16,7 @@ $data = [];
 foreach ($this->items as $event) {
 	$displayData          = $this->displayData;
 	$displayData['event'] = $event;
-	$description          = trim((string) $this->layoutHelper->renderLayout('event.tooltip', $displayData));
+	$description          = trim((string)$this->layoutHelper->renderLayout('event.tooltip', $displayData));
 	$description          = DPCalendarHelper::fixImageLinks($description);
 
 	$locations = [];

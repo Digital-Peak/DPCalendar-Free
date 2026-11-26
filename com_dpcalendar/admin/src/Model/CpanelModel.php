@@ -9,8 +9,8 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Model;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
-use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Plugin\PluginHelper;
 
@@ -35,7 +35,7 @@ class CpanelModel extends BaseDatabaseModel
 
 	public function getTotalEvents(): int
 	{
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->select('count(id) as total');
 		$query->from('#__dpcalendar_events');
 
@@ -50,7 +50,7 @@ class CpanelModel extends BaseDatabaseModel
 		$calendars = $model->getAllItems();
 
 		PluginHelper::importPlugin('dpcalendar');
-		$tmp = Factory::getApplication()->triggerEvent('onCalendarsFetch');
+		$tmp = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 		if (!empty($tmp)) {
 			foreach ($tmp as $tmpCalendars) {
 				$calendars = array_merge($calendars, $tmpCalendars);
@@ -65,7 +65,7 @@ class CpanelModel extends BaseDatabaseModel
 		$data = [];
 		$date = DPCalendarHelper::getDate();
 
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->select('count(id) as total, sum(price) as price');
 		$query->from('#__dpcalendar_bookings');
 		$query->where('book_date > ' . $this->getDatabase()->quote($date->format('Y') . '-01-01'));
@@ -75,7 +75,7 @@ class CpanelModel extends BaseDatabaseModel
 
 		$data['year'] = $this->getDatabase()->loadAssoc();
 
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->select('count(id) as total, sum(price) as price');
 		$query->from('#__dpcalendar_bookings');
 		$query->where('book_date > ' . $this->getDatabase()->quote($date->format('Y-m') . '-01'));
@@ -86,7 +86,7 @@ class CpanelModel extends BaseDatabaseModel
 		$data['month'] = $this->getDatabase()->loadAssoc();
 
 		$date->modify('last monday');
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->select('count(id) as total, sum(price) as price');
 		$query->from('#__dpcalendar_bookings');
 		$query->where('book_date > ' . $this->getDatabase()->quote($date->format('Y-m-d')));
@@ -96,7 +96,7 @@ class CpanelModel extends BaseDatabaseModel
 
 		$data['week'] = $this->getDatabase()->loadAssoc();
 
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->select('count(id) as total, sum(price) as price');
 		$query->from('#__dpcalendar_bookings');
 		$query->where('state != 1');
@@ -110,7 +110,7 @@ class CpanelModel extends BaseDatabaseModel
 
 	public function getTotalTaxRates(): int
 	{
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->select('count(id) as total');
 		$query->from('#__dpcalendar_taxrates');
 
@@ -121,7 +121,7 @@ class CpanelModel extends BaseDatabaseModel
 
 	public function getExtensionsWithDifferentVersion(string $version): array
 	{
-		$query = $this->getDatabase()->getQuery(true);
+		$query = $this->getDatabase()->createQuery();
 		$query->select('*');
 		$query->from("#__extensions where name like '%dpcalendar%'");
 

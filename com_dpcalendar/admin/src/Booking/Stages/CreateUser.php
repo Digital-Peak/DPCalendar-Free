@@ -40,7 +40,7 @@ class CreateUser implements StageInterface
 		}
 
 		// Check if there is a user with the email already
-		$query = $this->db->getQuery(true)
+		$query = $this->db->createQuery()
 			->select('id')->from('#__users')
 			->where('email = ' . $this->db->quote($payload->data['email']));
 		$this->db->setQuery($query, 0, 1);

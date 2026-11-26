@@ -10,10 +10,12 @@ namespace DigitalPeak\Component\DPCalendar\Site\Controller;
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\GetIcalEvent;
 use DigitalPeak\ThinHTTP\CurlClient;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Authentication\Authentication;
 use Joomla\CMS\Authentication\AuthenticationResponse;
+use Joomla\CMS\Event\User\LoginEvent;
 use Joomla\CMS\Mail\MailHelper;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -53,7 +55,7 @@ class IcalController extends BaseController implements UserFactoryAwareInterface
 			header('Content-Type: text/calendar; charset=utf-8');
 			header('Content-disposition: attachment; filename="' . $calendar->getTitle() . '.ics"');
 
-			echo implode('', $app->triggerEvent('onDPCalendarGetIcal', ['id' => $calendar->getId()]));
+			echo implode('', $this->getDispatcher()->dispatch('onDPCalendarGetIcal', new GetIcalEvent('onDPCalendarGetIcal', ['calendarId' => $calendar->getId()]))->getArgument('result', []));
 			$app->close();
 		}
 
@@ -145,7 +147,7 @@ class IcalController extends BaseController implements UserFactoryAwareInterface
 
 		// Run the login user events
 		PluginHelper::importPlugin('user');
-		$app->triggerEvent('onUserLogin', [(array)$response, $options]);
+		$this->getDispatcher()->dispatch('onUserLogin', new LoginEvent('onUserLogin', ['subject' => (array)$response, 'options' => $options]));
 
 		// Set the user in the session, effectively logging in the user
 		$app->getSession()->set('user', $user);

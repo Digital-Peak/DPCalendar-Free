@@ -7,6 +7,7 @@
 
 namespace DigitalPeak\Component\DPCalendar\Site\Helper;
 
+use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\LanguageHelper;
@@ -31,7 +32,7 @@ abstract class AssociationHelper extends CategoryAssociationHelper
 
 		if ($view === 'event' && $id) {
 			// @phpstan-ignore-next-line
-			$user      = Factory::getUser();
+			$user      = DPCalendarHelper::getUser();
 			$groups    = implode(',', $user->getAuthorisedViewLevels());
 			$db        = Factory::getContainer()->get(DatabaseInterface::class);
 			$advClause = [];
@@ -81,7 +82,7 @@ abstract class AssociationHelper extends CategoryAssociationHelper
 
 		if ($associations = self::getAssociations($id, 'event')) {
 			// @phpstan-ignore-next-line
-			$levels    = Factory::getUser()->getAuthorisedViewLevels();
+			$levels    = DPCalendarHelper::getUser()->getAuthorisedViewLevels();
 			$languages = LanguageHelper::getLanguages();
 
 			foreach ($languages as $language) {

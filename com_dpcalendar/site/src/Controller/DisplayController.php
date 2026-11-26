@@ -25,7 +25,9 @@ class DisplayController extends BaseController implements CurrentUserInterface
 
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null, ?CMSApplicationInterface $app = null, ?Input $input = null)
 	{
-		$input = Factory::getApplication()->getInput();
+		if (!$input instanceof Input) {
+			$input = Factory::getApplication()->getInput();
+		}
 
 		if ($input->get('view') === 'events' && $input->get('layout') === 'modal') {
 			// Event frontpage Editor article proxying:

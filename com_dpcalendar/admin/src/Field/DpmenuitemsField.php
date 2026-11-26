@@ -10,10 +10,12 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Field;
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
 class DpmenuItemsField extends ListField
@@ -27,7 +29,7 @@ class DpmenuItemsField extends ListField
 
 		if ($app->getInput()->get('view') == 'extcalendar') {
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = $app->triggerEvent('onCalendarsFetch');
+			$tmp = Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 			if (!empty($tmp)) {
 				foreach ($tmp as $calendars) {
 					foreach ($calendars as $fetchedCalendar) {
@@ -46,7 +48,7 @@ class DpmenuItemsField extends ListField
 		}
 
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		// Prepare the query.
 		$query->select('m.*')

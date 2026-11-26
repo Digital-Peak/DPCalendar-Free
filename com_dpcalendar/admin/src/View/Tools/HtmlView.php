@@ -9,6 +9,7 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\View\Tools;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\View\BaseView;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\LanguageHelper;
@@ -45,7 +46,7 @@ class HtmlView extends BaseView
 		if (str_contains($this->getLayout(), 'import')) {
 			PluginHelper::importPlugin('dpcalendar');
 
-			$tmp             = $this->app->triggerEvent('onCalendarsFetch');
+			$tmp             = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 			$this->calendars = [];
 			if (!empty($tmp)) {
 				foreach ($tmp as $tmpCalendars) {

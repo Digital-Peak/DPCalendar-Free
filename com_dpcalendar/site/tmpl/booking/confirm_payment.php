@@ -26,10 +26,10 @@ if (!$this->booking->price) {
 					name="payment_provider" value="<?php echo $provider->id; ?>" type="radio">
 				<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::NEXT]); ?>
 				<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::OK]); ?>
-				<?php if (strpos((string) $provider->icon, '.svg') > 0 && file_exists($provider->icon)) { ?>
+				<?php if (strpos((string)$provider->icon, '.svg') > 0 && file_exists($provider->icon)) { ?>
 					<span class="dp-payment-option__image"><?php echo file_get_contents($provider->icon); ?></span>
 				<?php } else { ?>
-					<img src="<?php echo $provider->icon; ?>" class="dp-payment-option__image"/>
+					<img src="<?php echo $this->escape($provider->icon); ?>" class="dp-payment-option__image" alt=""/>
 				<?php } ?>
 				<p class="dp-payment-option__text">
 					<?php echo $this->translate($provider->description ?: 'PLG_' . $provider->plugin_type . '_' . $provider->plugin_name . '_PAY_BUTTON_DESC'); ?>

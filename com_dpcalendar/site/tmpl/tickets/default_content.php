@@ -39,7 +39,7 @@ $fields = array_column((array)$this->params->get('tickets_fields', []), 'field')
 						<?php } elseif ($fields[$index] === 'event_id' || $fields[$index] === 'event_title') { ?>
 							<a href="<?php echo $this->router->getEventRoute($ticket->event_id, $ticket->event_calid); ?>"
 								class="dp-link dp-ticket__event-link">
-								<?php echo $ticket->event_title; ?>
+								<?php echo $this->escape($ticket->event_title); ?>
 								<?php if (!$this->eventInstances[$ticket->event_id]) { ?>
 									<?php echo $this->dateHelper->getDateStringFromEvent($ticket); ?>
 								<?php } ?>

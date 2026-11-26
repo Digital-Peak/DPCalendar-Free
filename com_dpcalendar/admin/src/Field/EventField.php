@@ -16,6 +16,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Session\Session;
+use Joomla\Database\ParameterType;
 
 class EventField extends FormField
 {
@@ -52,9 +53,7 @@ class EventField extends FormField
 		if ($allowSelect) {
 			static $scriptSelect = null;
 
-			if (\is_null($scriptSelect)) {
-				$scriptSelect = [];
-			}
+			$scriptSelect ??= [];
 
 			if (!isset($scriptSelect[$this->id])) {
 				$wa->addInlineScript("
@@ -85,10 +84,11 @@ class EventField extends FormField
 		$urlEdit   = $linkArticle . "&amp;task=event.edit&amp;id=' + document.getElementById(&quot;" . $this->id . "_id&quot;).value + '";
 		$urlNew    = $linkArticle . '&amp;task=event.add';
 		$db        = $this->getDatabase();
-		$query     = $db->getQuery(true)
+		$query     = $db->createQuery()
 				->select('title')
 				->from('#__dpcalendar_events')
-				->where('id = ' . $value);
+				->where('id = :id')
+				->bind(':id', $value, ParameterType::INTEGER);
 		$db->setQuery($query);
 		try {
 			$title = $db->loadResult();

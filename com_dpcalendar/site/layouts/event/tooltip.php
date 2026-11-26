@@ -9,13 +9,16 @@
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\Booking;
+use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\Component\DPCalendar\Administrator\HTML\Block\Icon;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
 $event = $displayData['event'];
@@ -51,7 +54,7 @@ $user = empty($displayData['user']) ? $app->getIdentity() : $displayData['user']
 try {
 	PluginHelper::importPlugin('content');
 	$event->text = $event->description ?: '';
-	$app->triggerEvent('onContentPrepare', ['com_dpcalendar.event', &$event, &$event->params, 0]);
+	Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $event->params, 'page' => 0]));
 	$event->description = $event->text;
 } catch (\Throwable) {
 }
@@ -70,10 +73,10 @@ try {
 	<div class="dp-event-tooltip__calendar">[<?php echo $calendar->getTitle(); ?>]</div>
 	<?php if ($params->get('show_event_as_popup', '0') != '2') { ?>
 		<a href="<?php echo $displayData['router']->getEventRoute($event->id, $event->catid); ?>" class="dp-event-tooltip__link dp-link">
-			<?php echo $event->title; ?>
+			<?php echo htmlspecialchars((string)$event->title, ENT_QUOTES, 'UTF-8'); ?>
 		</a>
 	<?php } else { ?>
-		<?php echo $event->title; ?>
+		<?php echo htmlspecialchars((string)$event->title, ENT_QUOTES, 'UTF-8'); ?>
 	<?php } ?>
 	<?php if ($event->state == 3) { ?>
 		<span class="dp-event-tooltip_canceled"><?php echo $displayData['translator']->translate('COM_DPCALENDAR_FIELD_VALUE_CANCELED'); ?></span>
@@ -102,7 +105,7 @@ try {
 					[
 						'icon'  => Icon::LOCK,
 						// @phpstan-ignore-next-line
-						'title' => Text::sprintf('COM_DPCALENDAR_VIEW_EVENT_CHECKED_OUT_BY', Factory::getUser($event->checked_out)->name)
+						'title' => Text::sprintf('COM_DPCALENDAR_VIEW_EVENT_CHECKED_OUT_BY', DPCalendarHelper::getUser((int)$event->checked_out)->name)
 					]
 				); ?>
 			<?php } else { ?>

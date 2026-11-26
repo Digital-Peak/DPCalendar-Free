@@ -10,11 +10,20 @@ namespace DigitalPeak\Plugin\Fields\DPCalendar\Extension;
 \defined('_JEXEC') or die();
 
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Event\CustomFields\BeforePrepareFieldEvent;
 use Joomla\CMS\Form\Form;
 use Joomla\Component\Fields\Administrator\Plugin\FieldsPlugin;
+use Joomla\Event\SubscriberInterface;
 
-class DPCalendar extends FieldsPlugin
+class DPCalendar extends FieldsPlugin implements SubscriberInterface
 {
+	public static function getSubscribedEvents(): array
+	{
+		return array_merge(parent::getSubscribedEvents(), [
+			'onCustomFieldsBeforePrepareField' => 'onCustomFieldsBeforePrepareField',
+		]);
+	}
+
 	public function onCustomFieldsPrepareDom($field, \DOMElement $parent, Form $form)
 	{
 		$fieldNode = parent::onCustomFieldsPrepareDom($field, $parent, $form);
@@ -39,9 +48,13 @@ class DPCalendar extends FieldsPlugin
 		return $fieldNode;
 	}
 
-	public function onCustomFieldsBeforePrepareField(string $context, mixed $event, mixed $field): void
+	public function onCustomFieldsBeforePrepareField(BeforePrepareFieldEvent $prepareEvent): void
 	{
-		if ($context !== 'com_dpcalendar.event' || !$field->params->get('dpcalendar_cf_only_tickets')) {
+		$context = $prepareEvent->getContext();
+		$event   = $prepareEvent->getItem();
+		$field   = $prepareEvent->getField();
+
+		if ($context !== 'com_dpcalendar.event' || !$event instanceof \stdClass || !$field instanceof \stdClass || !$field->params->get('dpcalendar_cf_only_tickets')) {
 			return;
 		}
 

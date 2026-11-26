@@ -9,6 +9,7 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Controller;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventsSyncEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
@@ -72,6 +73,8 @@ class ExtcalendarsController extends AdminController
 
 	public function cacheclear(): void
 	{
+		$this->checkToken('request');
+
 		$plugin = $this->input->getCmd('dpplugin');
 
 		if ($this->getModel('Extcalendar')->cleanEventCache($plugin)) {
@@ -90,9 +93,15 @@ class ExtcalendarsController extends AdminController
 
 	public function sync(): void
 	{
+		if (!$this->checkToken('post', false)) {
+			DPCalendarHelper::sendMessage(Text::_('JINVALID_TOKEN_NOTICE'), true);
+
+			return;
+		}
+
 		$start = time();
 		PluginHelper::importPlugin('dpcalendar');
-		$this->app->triggerEvent('onEventsSync', [$this->input->getCmd('dpplugin')]);
+		$this->getDispatcher()->dispatch('onEventsSync', new EventsSyncEvent('onEventsSync', ['plugin' => $this->input->getCmd('dpplugin')]));
 		$end = time();
 
 		$this->app->enqueueMessage(Text::sprintf('COM_DPCALENDAR_VIEW_EXTCALENDARS_SYNC_FINISHED', $end - $start), 'success');

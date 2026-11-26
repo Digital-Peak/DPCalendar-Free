@@ -9,6 +9,7 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\View;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\AfterToolbarEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Extension\DPCalendarComponent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DateHelper;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
@@ -106,9 +107,7 @@ class BaseView extends HtmlView
 
 		$state = $this->getModel()->getState();
 
-		if ($state === null) {
-			$state = new Registry();
-		}
+		$state ??= new Registry();
 
 		$this->state  = $state;
 		$this->params = $state->get('params', new Registry());
@@ -259,7 +258,7 @@ class BaseView extends HtmlView
 		}
 
 		PluginHelper::importPlugin('dpcalendar');
-		$this->app->triggerEvent('onDPCalendarAfterToolbar', [$this->getName(), $toolbar]);
+		$this->getDispatcher()->dispatch('onDPCalendarAfterToolbar', new AfterToolbarEvent('onDPCalendarAfterToolbar', ['viewName' => $this->getName(), 'toolbar' => $toolbar]));
 	}
 
 	/**

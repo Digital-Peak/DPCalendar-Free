@@ -7,6 +7,7 @@
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Language\Text;
 
 $this->dpdocument->loadStyleFile('dpcalendar/views/tools/translate.css');
@@ -34,8 +35,8 @@ $this->app->enqueueMessage($this->translate('COM_DPCALENDAR_VIEW_TOOLS_TRANSLATE
 				<tr class="dp-resource" data-slug="<?php echo $resource->slug; ?>">
 					<td class="dp-resource__icon"><i class="icon-minus"></i></td>
 					<td class="dp-resource__name">
-						<a href="<?php echo $resource->web_url; ?>" target="_blank">
-							<?php echo $resource->name; ?>
+						<a href="<?php echo $this->escape(DPCalendarHelper::getSafeUrl($resource->web_url)); ?>" target="_blank" rel="noopener noreferrer">
+							<?php echo $this->escape($resource->name); ?>
 						</a>
 					</td>
 					<?php foreach ($this->languages as $language) { ?>

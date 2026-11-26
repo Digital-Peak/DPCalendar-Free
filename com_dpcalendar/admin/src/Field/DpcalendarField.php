@@ -9,11 +9,13 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Field;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\HTML\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\CategoryField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Event\DispatcherInterface;
 
 class DPCalendarField extends CategoryField
 {
@@ -36,7 +38,7 @@ class DPCalendarField extends CategoryField
 		}
 
 		PluginHelper::importPlugin('dpcalendar');
-		$tmp = Factory::getApplication()->triggerEvent('onCalendarsFetch');
+		$tmp = Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch'))->getArgument('result', []);
 		if (!empty($tmp)) {
 			foreach ($tmp as $calendars) {
 				foreach ($calendars as $calendar) {

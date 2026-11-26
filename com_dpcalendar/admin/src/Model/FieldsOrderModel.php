@@ -9,7 +9,10 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Model;
 
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseModel;
+use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
 
 \defined('_JEXEC') or die();
@@ -25,7 +28,7 @@ class FieldsOrderModel extends BaseModel
 				$booking->catid = $booking->tickets[0]->event_calid;
 			}
 
-			$app->triggerEvent('onContentPrepare', ['com_dpcalendar.booking', &$booking, &$params, 0]);
+			Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.booking', 'subject' => $booking, 'params' => $params, 'page' => 0]));
 		}
 
 		// Set up the fields
@@ -102,7 +105,7 @@ class FieldsOrderModel extends BaseModel
 	{
 		if (!isset($ticket->jcfields)) {
 			$ticket->text = '';
-			$app->triggerEvent('onContentPrepare', ['com_dpcalendar.ticket', &$ticket, &$params, 0]);
+			Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.ticket', 'subject' => $ticket, 'params' => $params, 'page' => 0]));
 		}
 
 		$ticketFields   = [];

@@ -9,22 +9,28 @@ namespace DigitalPeak\Plugin\Privacy\DPCalendar\Extension;
 
 \defined('_JEXEC') or die();
 
+use Joomla\CMS\Event\Privacy\ExportRequestEvent;
 use Joomla\CMS\User\User;
 use Joomla\Component\Privacy\Administrator\Plugin\PrivacyPlugin;
-use Joomla\Component\Privacy\Administrator\Table\RequestTable;
 use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Event\SubscriberInterface;
 
-class DPCalendar extends PrivacyPlugin
+class DPCalendar extends PrivacyPlugin implements SubscriberInterface
 {
 	use DatabaseAwareTrait;
 
-	/**
-	 * @return mixed[]
-	 */
-	public function onPrivacyExportRequest(RequestTable $request, ?User $user = null): array
+	public static function getSubscribedEvents(): array
 	{
+		return [
+			'onPrivacyExportRequest' => 'onPrivacyExportRequest',
+		];
+	}
+
+	public function onPrivacyExportRequest(ExportRequestEvent $event): void
+	{
+		$user = $event->getUser();
 		if (!$user instanceof User) {
-			return [];
+			return;
 		}
 
 		$domains = [];
@@ -34,7 +40,7 @@ class DPCalendar extends PrivacyPlugin
 		$domain    = $this->createDomain('user_dpcalendar_event', 'joomla_user_dpcalendar_event_data');
 		$domains[] = $domain;
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('*')
 			->from('#__dpcalendar_events')
 			->where('created_by = ' . (int)$user->id)
@@ -55,7 +61,7 @@ class DPCalendar extends PrivacyPlugin
 		$domain    = $this->createDomain('user_dpcalendar_booking', 'joomla_user_dpcalendar_booking_data');
 		$domains[] = $domain;
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('*')
 			->from('#__dpcalendar_bookings')
 			->where('user_id = ' . (int)$user->id)
@@ -73,7 +79,7 @@ class DPCalendar extends PrivacyPlugin
 		$domain    = $this->createDomain('user_dpcalendar_ticket', 'joomla_user_dpcalendar_ticket_data');
 		$domains[] = $domain;
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('*')
 			->from('#__dpcalendar_tickets')
 			->where('user_id = ' . (int)$user->id)
@@ -91,7 +97,7 @@ class DPCalendar extends PrivacyPlugin
 		$domain    = $this->createDomain('user_dpcalendar_location', 'joomla_user_dpcalendar_location_data');
 		$domains[] = $domain;
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('*')
 			->from('#__dpcalendar_locations')
 			->where('created_by = ' . (int)$user->id)
@@ -105,6 +111,6 @@ class DPCalendar extends PrivacyPlugin
 
 		$domains[] = $this->createCustomFieldsDomain('com_dpcalendar.location', $items);
 
-		return $domains;
+		$event->addResult($domains);
 	}
 }

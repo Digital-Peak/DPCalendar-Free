@@ -132,6 +132,8 @@ class LocationformController extends LocationController implements CurrentUserIn
 
 	public function delete(string $key = 'l_id'): bool
 	{
+		$this->checkToken('request');
+
 		$recordId = $this->input->getInt($key, 0);
 
 		if (!$this->allowDelete([$key => $recordId], $key)) {

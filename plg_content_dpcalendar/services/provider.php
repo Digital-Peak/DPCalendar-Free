@@ -22,13 +22,12 @@ return new class () implements ServiceProviderInterface {
 		$container->set(
 			PluginInterface::class,
 			static function (Container $container): DPCalendar {
-				$dispatcher = $container->get(DispatcherInterface::class);
-				$plugin     = new DPCalendar(
-					$dispatcher,
+				$plugin = new DPCalendar(
 					(array)PluginHelper::getPlugin('content', 'dpcalendar')
 				);
 				$plugin->setApplication(Factory::getApplication());
 				$plugin->setDatabase($container->get(DatabaseInterface::class));
+				$plugin->setDispatcher($container->get(DispatcherInterface::class));
 				return $plugin;
 			}
 		);

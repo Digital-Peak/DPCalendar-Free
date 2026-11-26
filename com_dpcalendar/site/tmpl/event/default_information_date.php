@@ -23,7 +23,7 @@ $dateString = $this->dateHelper->getDateStringFromEvent(
 		<?php echo $dateString; ?>
 		<?php if ($this->event->rrule) { ?>
 			<div class="com-dpcalendar-event__rrule">
-			<?php echo nl2br((string) $this->dateHelper->transformRRuleToString($this->event->rrule, $this->event->start_date, $this->event->exdates)); ?>
+			<?php echo nl2br((string)$this->dateHelper->transformRRuleToString($this->event->rrule, $this->event->start_date, $this->event->exdates)); ?>
 			</div>
 		<?php } ?>
 	</dd>

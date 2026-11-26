@@ -55,7 +55,7 @@ class TaxrateModel extends AdminModel
 
 	public function getItemByCountry(string $countryId): ?\stdClass
 	{
-		$query = $this->getDatabase()->getQuery(true)
+		$query = $this->getDatabase()->createQuery()
 			->select('*')
 			->from('#__dpcalendar_taxrates')
 			->where('(countries like \'%{"country":"' . $countryId . '"}%\' or countries like \'%{"country":' . $countryId . "}%')")

@@ -11,6 +11,8 @@ namespace DigitalPeak\Component\DPCalendar\Site\Controller;
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\ExternalCalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventDeleteEvent;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\EventSaveEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\Component\DPCalendar\Administrator\Router\Router;
 use DigitalPeak\Component\DPCalendar\Administrator\Translator\Translator;
@@ -138,6 +140,8 @@ class EventController extends FormController implements CurrentUserInterface
 
 	public function delete(string $key = 'e_id'): bool
 	{
+		$this->checkToken('request');
+
 		$recordId = $this->input->getString($key, '');
 
 		if (!$this->allowDelete([$key => $recordId], $key)) {
@@ -153,7 +157,7 @@ class EventController extends FormController implements CurrentUserInterface
 		$event = $this->getModel()->getItem($recordId);
 
 		if ($event && !is_numeric($event->catid)) {
-			$this->app->triggerEvent('onEventDelete', [is_numeric($event->id) ? $event->xreference : $event->id]);
+			$this->getDispatcher()->dispatch('onEventDelete', new EventDeleteEvent('onEventDelete', ['eventId' => is_numeric($event->id) ? $event->xreference : $event->id]));
 		}
 
 		if ($event && is_numeric($event->id)) {
@@ -288,6 +292,12 @@ class EventController extends FormController implements CurrentUserInterface
 
 	public function move(): void
 	{
+		if (!$this->checkToken('post', false)) {
+			DPCalendarHelper::sendMessage(Text::_('JINVALID_TOKEN_NOTICE'), true);
+
+			return;
+		}
+
 		$data       = [];
 		$data['id'] = $this->input->getString('id', '');
 		$success    = false;
@@ -338,7 +348,7 @@ class EventController extends FormController implements CurrentUserInterface
 			if (is_numeric($data['id'])) {
 				$data['id'] = $data['xreference'];
 			}
-			$tmp = $this->app->triggerEvent('onEventSave', [$data]);
+			$tmp = $this->getDispatcher()->dispatch('onEventSave', new EventSaveEvent('onEventSave', ['data' => $data]))->getArgument('result', []);
 			foreach ($tmp as $newEventId) {
 				if ($newEventId === '') {
 					continue;
@@ -546,7 +556,7 @@ class EventController extends FormController implements CurrentUserInterface
 			}
 
 			try {
-				$tmp = $this->app->triggerEvent('onEventSave', [$validData]);
+				$tmp = $this->getDispatcher()->dispatch('onEventSave', new EventSaveEvent('onEventSave', ['data' => $validData]))->getArgument('result', []);
 			} catch (\InvalidArgumentException $e) {
 				$this->setMessage($e->getMessage(), 'error');
 

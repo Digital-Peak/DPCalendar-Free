@@ -16,7 +16,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 $saveOrder = $listOrder == 'a.ordering';
 if ($saveOrder) {
 	$saveOrderingUrl = 'index.php?option=com_dpcalendar&task=extcalendars.saveOrderAjax&tmpl=component';
-	HTMLHelper::_('sortablelist.sortable', 'extcalendarsList', 'adminForm', strtolower((string) $listDirn), $saveOrderingUrl);
+	HTMLHelper::_('sortablelist.sortable', 'extcalendarsList', 'adminForm', strtolower((string)$listDirn), $saveOrderingUrl);
 }
 ?>
 <div class="com-dpcalendar-extcalendars__calendars">
@@ -44,7 +44,7 @@ if ($saveOrder) {
 			<th><?php echo HTMLHelper::_('grid.sort', 'JGRID_HEADING_ID', 'a.id', $listDirn, $listOrder); ?></th>
 		</tr>
 		</thead>
-		<tbody <?php if ($saveOrder) { ?> class="js-draggable" data-url="<?php echo $saveOrderingUrl; ?>" data-direction="<?php echo strtolower((string) $listDirn); ?>" data-nested="false"<?php  } ?>>
+		<tbody <?php if ($saveOrder) { ?> class="js-draggable" data-url="<?php echo $saveOrderingUrl; ?>" data-direction="<?php echo strtolower((string)$listDirn); ?>" data-nested="false"<?php  } ?>>
 		<?php foreach ($this->items as $i => $item) { ?>
 			<?php $ordering = $listOrder == 'a.ordering'; ?>
 			<?php $canCreate = $this->user->authorise('core.create', 'com_dpcalendar'); ?>

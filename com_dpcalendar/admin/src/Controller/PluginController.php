@@ -9,9 +9,11 @@ namespace DigitalPeak\Component\DPCalendar\Administrator\Controller;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\DoActionEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Plugin\DPCalendarPlugin;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Event\SubscriberInterface;
 
 class PluginController extends BaseController
 {
@@ -30,11 +32,14 @@ class PluginController extends BaseController
 				$pluginInstance->setConfig((array)$pluginData);
 			}
 
-			// @phpstan-ignore-next-line
-			$pluginInstance->registerListeners();
+			$pluginInstance->setDispatcher($this->getDispatcher());
+
+			if ($pluginInstance instanceof SubscriberInterface) {
+				$this->getDispatcher()->addSubscriber($pluginInstance);
+			}
 		}
 
-		$this->app->triggerEvent('onDPCalendarDoAction', [$this->input->getWord('action', ''), $plugin]);
+		$this->getDispatcher()->dispatch('onDPCalendarDoAction', new DoActionEvent('onDPCalendarDoAction', ['action' => $this->input->getWord('action', ''), 'plugin' => $plugin]));
 		$this->app->close();
 	}
 }

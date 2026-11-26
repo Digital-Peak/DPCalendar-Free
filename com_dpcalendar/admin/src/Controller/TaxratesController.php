@@ -17,6 +17,8 @@ class TaxratesController extends AdminController
 
 	public function euvatimport(): void
 	{
+		$this->checkToken('request');
+
 		$this->getModel('Taxrate')->euvatimport();
 
 		$this->setRedirect('index.php?option=com_dpcalendar&view=taxrates');

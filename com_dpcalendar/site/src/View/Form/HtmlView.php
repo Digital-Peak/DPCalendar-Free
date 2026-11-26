@@ -9,6 +9,7 @@ namespace DigitalPeak\Component\DPCalendar\Site\View\Form;
 
 \defined('_JEXEC') or die();
 
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use DigitalPeak\Component\DPCalendar\Administrator\View\BaseView;
 use Joomla\CMS\Form\Field\SubformField;
@@ -43,7 +44,7 @@ class HtmlView extends BaseView
 
 		$authorised = true;
 		if (empty($this->event->id)) {
-			$tmp        = $this->app->triggerEvent('onCalendarsFetch', [null, 'cd']);
+			$tmp        = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch', ['calendarIds' => null, 'type' => 'cd']))->getArgument('result', []);
 			$authorised = DPCalendarHelper::canCreateEvent() || array_filter($tmp) !== [];
 		}
 

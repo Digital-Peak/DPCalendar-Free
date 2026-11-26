@@ -37,7 +37,7 @@ $format = $this->params->get('event_date_format', 'd.m.Y') . ' ' . $this->params
 					<dd class="dp-description__description">
 						<a href="<?php echo $this->router->getTicketRoute($ticket); ?>" title="<?php echo $ticket->uid; ?>" class="dp-link">
 							<?php if ($ticket->price_label) { ?>
-								<?php echo $ticket->price_label; ?>
+								<?php echo $this->escape($ticket->price_label); ?>
 							<?php } else { ?>
 								<?php echo StringHelper::abridge($ticket->uid, 15, 5); ?>
 							<?php } ?>

@@ -16,7 +16,7 @@ class PluginModel extends BaseDatabaseModel
 	public function getPluginData(string $pluginName): \stdClass
 	{
 		$db    = $this->getDatabase();
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('folder AS type, element AS name, params')
 			->from('#__extensions')
 			->where('type = ' . $db->quote('plugin'))

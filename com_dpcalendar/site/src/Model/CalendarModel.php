@@ -10,6 +10,7 @@ namespace DigitalPeak\Component\DPCalendar\Site\Model;
 \defined('_JEXEC') or die();
 
 use DigitalPeak\Component\DPCalendar\Administrator\Calendar\CalendarInterface;
+use DigitalPeak\Component\DPCalendar\Administrator\Event\CalendarsFetchEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -104,10 +105,7 @@ class CalendarModel extends ListModel implements FormFactoryAwareInterface
 
 			// Add external calendars or only the private ones when not all is set
 			PluginHelper::importPlugin('dpcalendar');
-			$tmp = Factory::getApplication()->triggerEvent(
-				'onCalendarsFetch',
-				[null, \in_array('-1', (array)$this->getState('filter.parentIds', ['root'])) ? null : 'cd']
-			);
+			$tmp = $this->getDispatcher()->dispatch('onCalendarsFetch', new CalendarsFetchEvent('onCalendarsFetch', ['calendarIds' => null, 'type' => \in_array('-1', (array)$this->getState('filter.parentIds', ['root'])) ? null : 'cd']))->getArgument('result', []);
 			if (!empty($tmp)) {
 				foreach ($tmp as $tmpCalendars) {
 					foreach ($tmpCalendars as $calendar) {

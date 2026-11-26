@@ -41,7 +41,7 @@ $function = $this->input->getCmd('function', 'jSelectEvent');
 						<td class="dp-table__col-expand">
 							<a class="dp-link" href="javascript:void(0)"
 							data-id="<?php echo $item->id; ?>"
-							data-title="<?php echo $this->escape(addslashes((string) $item->title)); ?>"
+							data-title="<?php echo $this->escape(addslashes((string)$item->title)); ?>"
 							data-calid="<?php echo $this->escape($item->catid); ?>"
 							data-url="<?php echo $this->escape(RouteHelper::getEventRoute($item->id, $item->catid)); ?>"
 							data-function="<?php echo $this->escape($function); ?>">

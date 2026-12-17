@@ -163,7 +163,18 @@ class FormModel extends EventModel
 	{
 		Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_dpcalendar/forms');
 
-		return parent::getForm($data, $loadData);
+		$form = parent::getForm($data, $loadData);
+
+		// Only users who can edit all events of the calendar are allowed to set the author, otherwise the
+		// author could be spoofed and the user list would be exposed
+		$item  = $this->getItem($data['id'] ?? null);
+		$catId = $item instanceof \stdClass && !empty($item->id) ? (int)$item->catid : (int)($data['catid'] ?? 0);
+		if (!$this->getCurrentUser()->authorise('core.edit', 'com_dpcalendar' . ($catId !== 0 ? '.category.' . $catId : ''))) {
+			$form->removeField('created_by');
+			$form->removeField('modified_by');
+		}
+
+		return $form;
 	}
 
 	protected function preprocessForm(Form $form, $data, $group = 'content')
@@ -193,7 +204,7 @@ class FormModel extends EventModel
 			foreach (array_keys(array_filter((array)$exdates->__get('value'))) as $index => $key) {
 				// Set it per value
 				try {
-					// @phpstan-ignore-next-line
+					// @phpstan-ignore staticMethod.deprecated (the subform field reads this instance from the Form::getInstance() cache)
 					$subForm = Form::getInstance('subform.' . $key, '');
 					$subForm->setFieldAttribute('date', 'format', $params->get('event_form_date_format', 'd.m.Y'));
 				} catch (\InvalidArgumentException) {
@@ -202,7 +213,7 @@ class FormModel extends EventModel
 
 				// Set it per index
 				try {
-					// @phpstan-ignore-next-line
+					// @phpstan-ignore staticMethod.deprecated (the subform field reads this instance from the Form::getInstance() cache)
 					$subForm = Form::getInstance('subform.exdates' . $index, '');
 					$subForm->setFieldAttribute('date', 'format', $params->get('event_form_date_format', 'd.m.Y'));
 				} catch (\InvalidArgumentException) {

@@ -56,8 +56,7 @@ class FieldsOrderModel extends BaseModel
 
 		// Adjust country when it is the value
 		$order = (object)$params->get('booking_fields_order', new \stdClass());
-		// @phpstan-ignore-next-line
-		foreach ($order as $index => $field) {
+		foreach (get_object_vars($order) as $index => $field) {
 			$field = (object)$field;
 			if ($field->field == 'country') {
 				$order->{$index}->field = 'country' . (empty($booking->country_code_value) ? '' : '_code_value');
@@ -132,8 +131,7 @@ class FieldsOrderModel extends BaseModel
 
 		// Adjust country when it it the value
 		$order = (object)$params->get('ticket_fields_order', new \stdClass());
-		// @phpstan-ignore-next-line
-		foreach ($order as $index => $field) {
+		foreach (get_object_vars($order) as $index => $field) {
 			$field = (object)$field;
 			if ($field->field == 'country') {
 				$order->{$index}->field = 'country' . (empty($ticket->country_code_value) ? '' : '_code_value');

@@ -17,7 +17,6 @@ use Joomla\CMS\Form\Field\SubformField;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Associations;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 
 class HtmlView extends BaseView
@@ -76,7 +75,7 @@ class HtmlView extends BaseView
 			foreach (array_keys(array_filter((array)$exdates->__get('value'))) as $index => $key) {
 				// Set it per value
 				try {
-					// @phpstan-ignore-next-line
+					// @phpstan-ignore staticMethod.deprecated (the subform field reads this instance from the Form::getInstance() cache)
 					$form = Form::getInstance('subform.' . $key, '');
 					$form->setFieldAttribute('date', 'format', DPCalendarHelper::getComponentParameter('event_form_date_format', 'd.m.Y'));
 				} catch (\InvalidArgumentException) {
@@ -85,7 +84,7 @@ class HtmlView extends BaseView
 
 				// Set it per index
 				try {
-					// @phpstan-ignore-next-line
+					// @phpstan-ignore staticMethod.deprecated (the subform field reads this instance from the Form::getInstance() cache)
 					$form = Form::getInstance('subform.exdates' . $index, '');
 					$form->setFieldAttribute('date', 'format', DPCalendarHelper::getComponentParameter('event_form_date_format', 'd.m.Y'));
 				} catch (\InvalidArgumentException) {
@@ -145,8 +144,7 @@ class HtmlView extends BaseView
 
 		$document = $this->getDocument();
 		if ($document instanceof HtmlDocument && Associations::isEnabled() && ComponentHelper::isEnabled('com_associations')) {
-			// @phpstan-ignore-next-line
-			Toolbar::getInstance()->standardButton('associations', 'JTOOLBAR_ASSOCIATIONS', 'event.editAssociations')
+			$document->getToolbar()?->standardButton('associations', 'JTOOLBAR_ASSOCIATIONS', 'event.editAssociations')
 				->icon('icon-contract')
 				->listCheck(false);
 		}

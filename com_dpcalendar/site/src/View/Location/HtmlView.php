@@ -44,12 +44,13 @@ class HtmlView extends BaseView
 
 	protected function init(): void
 	{
-		// @phpstan-ignore-next-line
-		$this->location = $this->getModel()->getItem($this->input->getInt('id', 0));
+		$location = $this->getModel()->getItem($this->input->getInt('id', 0));
 
-		if (!$this->location || $this->location->id == null || $this->location->state != 1) {
+		if (!$location || $location->id == null || $location->state != 1) {
 			throw new \Exception($this->translate('COM_DPCALENDAR_ALERT_NO_AUTH'), 404);
 		}
+
+		$this->location = $location;
 
 		$this->location->tags = new TagsHelper();
 		$this->location->tags->getItemTags('com_dpcalendar.location', $this->location->id);

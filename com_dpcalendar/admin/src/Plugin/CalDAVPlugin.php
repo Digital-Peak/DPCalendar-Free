@@ -59,9 +59,7 @@ abstract class CalDAVPlugin extends SyncPlugin
 		$rec = DPCalendarHelper::getDate($oldEvent->start_date, $oldEvent->all_day)->format('Ymd' . ($oldEvent->all_day ? '' : '\THis\Z'));
 
 		try {
-			$original->EXDATE = trim($exdates . ',' . $rec, ',');
-			// @phpstan-ignore-next-line
-			$original->EXDATE->add('VALUE', 'DATE' . ($oldEvent->all_day ? '' : '-TIME'));
+			$original->EXDATE = $c->createProperty('EXDATE', trim($exdates . ',' . $rec, ','), ['VALUE' => 'DATE' . ($oldEvent->all_day ? '' : '-TIME')]);
 
 			// Echo '<pre>' . $c->serialize() . '</pre>'; die();
 			$this->updateCalDAVEvent($eventId, $c->serialize(), $calendarId);
@@ -85,11 +83,9 @@ abstract class CalDAVPlugin extends SyncPlugin
 			$event = $this->getDPCalendar()->getMVCFactory()->createTable('Event', 'Administrator');
 		}
 		$event->bind($data);
-		$event->id = $eventId;
-		// @phpstan-ignore-next-line
+		$event->id             = $eventId;
 		$event->category_title = $calendar instanceof CalendarInterface ? $calendar->getTitle() : $data['catid'];
 		if (isset($data['location_ids'])) {
-			// @phpstan-ignore-next-line
 			$event->locations = $this->getDPCalendar()->getMVCFactory()
 				->createModel('Geo', 'Administrator')->getLocations((array)$data['location_ids']);
 		}
@@ -129,14 +125,10 @@ abstract class CalDAVPlugin extends SyncPlugin
 				if (!empty($event->original_id) && $event->original_id != '-1') {
 					if ($oldEvent->all_day) {
 						$rec                       = DPCalendarHelper::getDate($oldEvent->start_date, (bool)$oldEvent->all_day)->format('Ymd');
-						$vevent->{'RECURRENCE-ID'} = $rec;
-						// @phpstan-ignore-next-line
-						$vevent->{'RECURRENCE-ID'}->add('VALUE', 'DATE');
+						$vevent->{'RECURRENCE-ID'} = $c->createProperty('RECURRENCE-ID', $rec, ['VALUE' => 'DATE']);
 					} else {
 						$rec                       = DPCalendarHelper::getDate($oldEvent->start_date, (bool)$oldEvent->all_day)->format('Ymd\THis\Z');
-						$vevent->{'RECURRENCE-ID'} = $rec;
-						// @phpstan-ignore-next-line
-						$vevent->{'RECURRENCE-ID'}->add('VALUE', 'DATE-TIME');
+						$vevent->{'RECURRENCE-ID'} = $c->createProperty('RECURRENCE-ID', $rec, ['VALUE' => 'DATE-TIME']);
 					}
 				}
 			} elseif ($event->original_id == '0' || $event->original_id == '-1') {
@@ -148,27 +140,17 @@ abstract class CalDAVPlugin extends SyncPlugin
 			$vevent->SUMMARY = $event->title;
 
 			$vevent->DESCRIPTION    = InputFilter::getInstance()->clean(preg_replace('/\r\n?/', "\n", (string)$event->description));
-			$vevent->{'X-ALT-DESC'} = preg_replace('/\r\n?/', "", (string)$event->description);
-			// @phpstan-ignore-next-line
-			$vevent->{'X-ALT-DESC'}->add('FMTTYPE', 'text/html');
+			$vevent->{'X-ALT-DESC'} = $c->createProperty('X-ALT-DESC', preg_replace('/\r\n?/', "", (string)$event->description), ['FMTTYPE' => 'text/html']);
 
 			$startDate = DPCalendarHelper::getDate($event->start_date, $event->all_day == 1);
 			$endDate   = DPCalendarHelper::getDate($event->end_date, (bool)$event->all_day);
 			if ($event->all_day == 1) {
 				$endDate->modify('+1 day');
-				$vevent->DTSTART = $startDate->format('Ymd');
-				// @phpstan-ignore-next-line
-				$vevent->DTSTART->add('VALUE', 'DATE');
-				$vevent->DTEND = $endDate->format('Ymd');
-				// @phpstan-ignore-next-line
-				$vevent->DTEND->add('VALUE', 'DATE');
+				$vevent->DTSTART = $c->createProperty('DTSTART', $startDate->format('Ymd'), ['VALUE' => 'DATE']);
+				$vevent->DTEND   = $c->createProperty('DTEND', $endDate->format('Ymd'), ['VALUE' => 'DATE']);
 			} else {
-				$vevent->DTSTART = $startDate->format('Ymd\THis\Z');
-				// @phpstan-ignore-next-line
-				$vevent->DTSTART->add('VALUE', 'DATE-TIME');
-				$vevent->DTEND = $endDate->format('Ymd\THis\Z');
-				// @phpstan-ignore-next-line
-				$vevent->DTEND->add('VALUE', 'DATE-TIME');
+				$vevent->DTSTART = $c->createProperty('DTSTART', $startDate->format('Ymd\THis\Z'), ['VALUE' => 'DATE-TIME']);
+				$vevent->DTEND   = $c->createProperty('DTEND', $endDate->format('Ymd\THis\Z'), ['VALUE' => 'DATE-TIME']);
 			}
 			$vevent->{'LAST-MODIFIED'} = DPCalendarHelper::getDate()->format('Ymd\THis\Z');
 			$vevent->{'X-COLOR'}       = $event->color;

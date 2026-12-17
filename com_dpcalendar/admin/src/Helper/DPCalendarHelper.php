@@ -69,7 +69,6 @@ class DPCalendarHelper
 	{
 		$language = Factory::getApplication()->get('language', 'en-GB');
 
-		// @phpstan-ignore-next-line
 		$user = DPCalendarHelper::getUser();
 		if ($user->id) {
 			return $user->getParam('language', $language);
@@ -294,12 +293,11 @@ class DPCalendarHelper
 			'yy',
 			'y'
 		];
-		foreach ($pattern as &$p) {
-			$p = '/' . $p . '/';
-		}
+		$pattern = array_map(static fn (string $p): string => '/' . $p . '/', $pattern);
 
-		// @phpstan-ignore-next-line
-		return \in_array(preg_replace($pattern, $replace, $dateString), ['', '0', []], true) ? '' : preg_replace($pattern, $replace, $dateString);
+		$result = preg_replace($pattern, $replace, $dateString);
+
+		return $result === null || $result === '0' ? '' : $result;
 	}
 
 	public static function renderEvents(?array $events = null, string $output = '', ?Registry $params = null, array $eventParams = []): string
@@ -315,7 +313,6 @@ class DPCalendarHelper
 		$return = Factory::getApplication()->getInput()->getInt('Itemid', 0);
 		$return = empty($return) ? '' : Route::_('index.php?Itemid=' . $return, false);
 
-		// @phpstan-ignore-next-line
 		$user = DPCalendarHelper::getUser();
 
 		$lastHeading = '';
@@ -443,7 +440,6 @@ class DPCalendarHelper
 			self::parseImages($event);
 			$variables['images'] = $event->images;
 
-			// @phpstan-ignore-next-line
 			$author                  = DPCalendarHelper::getUser((int)$event->created_by);
 			$variables['author']     = $author->name;
 			$variables['authorMail'] = $author->email;
@@ -607,7 +603,7 @@ class DPCalendarHelper
 		}
 
 		if (($avatarProvider == 1 || $avatarProvider == 5) && file_exists($easy)) {
-			// @phpstan-ignore-next-line
+			// @phpstan-ignore class.notFound (EasySocial is optional)
 			$image = \Foundry::user($userId)->getAvatar();
 		}
 
@@ -702,7 +698,6 @@ class DPCalendarHelper
 
 	public static function canCreateEvent(): bool
 	{
-		// @phpstan-ignore-next-line
 		$user   = DPCalendarHelper::getUser();
 		$canAdd = $user->authorise('core.create', 'com_dpcalendar') || \count($user->getAuthorisedCategories('com_dpcalendar', 'core.create'));
 
@@ -733,7 +728,6 @@ class DPCalendarHelper
 	{
 		PluginHelper::importPlugin('captcha');
 
-		// @phpstan-ignore-next-line
 		$userGroups    = Access::getGroupsByUser(DPCalendarHelper::getUser()->id, false);
 		$accessCaptcha = array_intersect(self::getComponentParameter('captcha_groups', [1]), $userGroups);
 
@@ -870,20 +864,22 @@ class DPCalendarHelper
 			$fields,
 			static function ($f1, $f2) use ($order, $keys) {
 				$fieldName = property_exists($f1, 'fieldname') ? 'fieldname' : 'name';
-				$k1        = \in_array($f1->{$fieldName}, $order) ? array_search($f1->{$fieldName}, $order, true) : -1;
-				$k2        = \in_array($f2->{$fieldName}, $order) ? array_search($f2->{$fieldName}, $order, true) : -1;
+				$k1        = array_search($f1->{$fieldName}, $order, true);
+				$k1        = $k1 === false ? -1 : $k1;
 
-				if ($k1 >= 0 && $k2 < 0) {
+				$k2 = array_search($f2->{$fieldName}, $order, true);
+				$k2 = $k2 === false ? -1 : $k2;
+
+				if ($k1 >= 0 && $k2 >= 0) {
+					return $k1 > $k2 ? 1 : -1;
+				}
+
+				if ($k1 >= 0) {
 					return -1;
 				}
 
-				if ($k1 < 0 && $k2 >= 0) {
+				if ($k2 >= 0) {
 					return 1;
-				}
-
-				// @phpstan-ignore-next-line
-				if ($k1 >= 0 && $k2 >= 0) {
-					return $k1 > $k2 ? 1 : -1;
 				}
 
 				return array_search($f1->id, $keys, true) - array_search($f2->id, $keys, true);

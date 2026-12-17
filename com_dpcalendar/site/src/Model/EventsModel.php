@@ -743,7 +743,7 @@ class EventsModel extends ListModel
 		$this->setState(
 			'filter.language',
 			// On CalDAV requests, the language doesn't exist in the app
-			// @phpstan-ignore-next-line
+			// @phpstan-ignore ternary.alwaysTrue (the language is not loaded on CalDAV requests)
 			$app instanceof SiteApplication ? $app->getLanguageFilter() : ($app->getLanguage() ? $app->getLanguage()->getTag() : null)
 		);
 		$this->setState('filter.search', $this->getUserStateFromRequest($this->context . '.filter.search', 'filter-search'));

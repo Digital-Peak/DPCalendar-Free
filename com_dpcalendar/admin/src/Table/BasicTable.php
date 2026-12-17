@@ -42,24 +42,4 @@ abstract class BasicTable extends Table implements CurrentUserInterface
 		return $data;
 	}
 
-	protected function getDatabase(): DatabaseInterface
-	{
-		if (version_compare(JVERSION, '5.4.0', '<')) {
-			// @phpstan-ignore-next-line
-			return $this->getDbo();
-		}
-
-		return parent::getDatabase();
-	}
-
-	public function setDatabase(DatabaseInterface $db): void
-	{
-		if (version_compare(JVERSION, '5.4.0', '<')) {
-			// @phpstan-ignore-next-line
-			$this->_db = $db;
-			return;
-		}
-
-		parent::setDatabase($db);
-	}
 }

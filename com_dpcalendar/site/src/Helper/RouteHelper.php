@@ -92,12 +92,11 @@ class RouteHelper
 	}
 
 	/**
-	 * @param string|int $id
+	 * @param string|int|\stdClass $id Passing an object is deprecated
 	 */
 	public static function getLocationRoute($id, ?bool $full = false): string
 	{
-		// @dprecated, pass an id instead
-		// @phpstan-ignore-next-line
+		// @deprecated, pass an id instead
 		if (\is_object($id)) {
 			$id = $id->id;
 		}

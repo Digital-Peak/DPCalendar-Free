@@ -185,7 +185,7 @@ class HtmlView extends BaseView implements FormFactoryAwareInterface, UserFactor
 			if (file_exists(JPATH_ADMINISTRATOR . '/components/com_comprofiler/plugin.foundation.php')) {
 				// Set the community builder username as content
 				require_once JPATH_ADMINISTRATOR . '/components/com_comprofiler/plugin.foundation.php';
-				// @phpstan-ignore-next-line
+				// @phpstan-ignore class.notFound (Community Builder is optional)
 				$cbUser = \CBuser::getInstance($event->created_by);
 				if ($cbUser) {
 					$this->authorName = $cbUser->getField('formatname', null, 'html', 'none', 'list', 0, true);
@@ -230,7 +230,7 @@ class HtmlView extends BaseView implements FormFactoryAwareInterface, UserFactor
 					continue;
 				}
 
-				// @phpstan-ignore-next-line
+				// @phpstan-ignore property.notFound (User allows dynamic properties, the hosts layout reads the link)
 				$user->link = Route::_(
 					RouteHelper::getContactRoute($hostContact->id, $hostContact->catid)
 				);

@@ -26,7 +26,6 @@ class DPCalendareditField extends CategoryField
 
 	protected function getOptions(): array
 	{
-		// @phpstan-ignore-next-line
 		$this->element['extension'] = 'com_dpcalendar';
 
 		$app = Factory::getApplication();

@@ -170,13 +170,18 @@ class ImportModel extends BaseDatabaseModel
 
 		// Create the zip reader
 		$zip = new \ZipArchive();
-		$zp  = $zip->open($geoDBDirectory . '/tmp.zip');
+		// @phpstan-ignore-next-line
+		$zp = $zip->open($geoDBDirectory . '/tmp.zip');
 		if ($zp !== true) {
 			@unlink($geoDBDirectory . '/tmp.zip');
 			throw new \Exception("Can't uncompress the geolocation database file, there was a zip error.");
 		}
 
-		$zip->extractTo($geoDBDirectory, 'IP2LOCATION-LITE-DB1.CSV');
+		// @phpstan-ignore-next-line
+		if (!$zip->extractTo($geoDBDirectory, 'IP2LOCATION-LITE-DB1.CSV')) {
+			// @phpstan-ignore-next-line
+			$zip->extractTo($geoDBDirectory, $zip->getNameIndex(2));
+		}
 		$zip->close();
 
 		// Delete the zip file

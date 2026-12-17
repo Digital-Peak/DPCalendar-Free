@@ -48,6 +48,7 @@ use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
 use Sabre\VObject\DateTimeParser;
 use Sabre\VObject\Parser\Parser;
+use Sabre\VObject\Property;
 use Sabre\VObject\Property\ICalendar\DateTime;
 use Sabre\VObject\Reader;
 
@@ -519,7 +520,6 @@ abstract class DPCalendarPlugin extends CMSPlugin implements DispatcherAwareInte
 
 		try {
 			$item = $cache->get(fn (string $eventId, string $calendarId): ?\stdClass => $this->fetchEvent($eventId, $calendarId), [$id[1], $id[0]]);
-			$cache->gc();
 		} catch (\Exception $exception) {
 			$this->log($exception->getMessage());
 
@@ -573,7 +573,6 @@ abstract class DPCalendarPlugin extends CMSPlugin implements DispatcherAwareInte
 				[$id, $options, $startDate, $endDate],
 				md5($id . $startDate . $endDate . serialize($options))
 			);
-			$cache->gc();
 		} catch (\Exception $exception) {
 			$this->log($exception->getMessage());
 
@@ -943,9 +942,10 @@ abstract class DPCalendarPlugin extends CMSPlugin implements DispatcherAwareInte
 				if ($event->{'RECURRENCE-ID'} === null
 					&& $start->getDateTime()->format('U') === (string)$original->DTSTART->getDateTime()->format('U')
 					&& $event->RRULE === null) {
-					$event->add('RECURRENCE-ID', (string)$start);
-					// @phpstan-ignore-next-line
-					$event->{'RECURRENCE-ID'}->parameters = $start->parameters;
+					$recurrenceId = $event->add('RECURRENCE-ID', (string)$start);
+					if ($recurrenceId instanceof Property) {
+						$recurrenceId->parameters = $start->parameters;
+					}
 				}
 				break;
 			}

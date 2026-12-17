@@ -22,7 +22,7 @@ use Joomla\CMS\Event\ReshapeArgumentsAware;
  */
 abstract class DPCalendarEvent extends AbstractImmutableEvent
 {
-	// @phpstan-ignore-next-line
+	// @phpstan-ignore traitUse.deprecatedTrait (needed for the positional event arguments)
 	use ReshapeArgumentsAware;
 
 	/**

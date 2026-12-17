@@ -103,7 +103,6 @@ class SetupForNew implements StageInterface
 
 				$savedDiscount = $discount;
 
-				// @phpstan-ignore-next-line
 				$payload->discounts['events_discount_title']  = $discount->label ?? '';
 				$payload->discounts['events_discount_amount'] = $amount;
 				$payload->discounts['events_discount_value']  = $discount->type === 'value' ? DPCalendarHelper::renderPrice($discount->value) : $discount->value . '%';

@@ -534,7 +534,6 @@ class EventController extends FormController implements CurrentUserInterface
 			$validData = $model->validate($form, $data);
 
 			if (!\is_array($validData)) {
-				// @phpstan-ignore-next-line
 				foreach ($model->getErrors() as $error) {
 					$this->setMessage($error instanceof \Exception ? $error->getMessage() : $error, 'error');
 				}

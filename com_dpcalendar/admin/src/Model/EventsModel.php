@@ -175,6 +175,7 @@ class EventsModel extends ListModel
 		$id .= ':' . $this->getState('filter.event_type');
 		$id .= ':' . implode(',', (array)$this->getState('filter.calendars', []));
 		$id .= ':' . $this->getState('filter.language');
+		$id .= ':' . (int)$this->getState('filter.publish_date');
 
 		return parent::getStoreId($id);
 	}
@@ -300,6 +301,13 @@ class EventsModel extends ListModel
 			$query->where('a.state in (' . implode(',', $published) . ')');
 		} elseif ($published === '') {
 			$query->where('a.state IN (0, 1, 3)');
+		}
+
+		// Filter by publish up and down dates
+		if ($this->getState('filter.publish_date')) {
+			$now = $this->getDatabase()->quote(Factory::getDate()->toSql());
+			$query->where('(a.publish_up is null OR a.publish_up <= ' . $now . ')');
+			$query->where('(a.publish_down is null OR a.publish_down >= ' . $now . ')');
 		}
 
 		// Filter only published categories

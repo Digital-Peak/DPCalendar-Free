@@ -181,10 +181,12 @@ class TicketsModel extends ListModel
 		}
 
 		$catId = 0;
-		// Get the category id for access check
-		if ($this->getState('filter.event_id')) {
+		// Get the calendar id for access check
+		// Only a single event can define the calendar, otherwise the access check is done on component level
+		$catEventIds = array_values(array_filter((array)$this->getState('filter.event_id')));
+		if (\count($catEventIds) === 1) {
 			$this->getDatabase()->setQuery(
-				'select catid from #__dpcalendar_events where id = ' . (int)$this->getState('filter.event_id')
+				'select catid from #__dpcalendar_events where id = ' . (int)$catEventIds[0]
 			);
 			$catId = $this->getDatabase()->loadRow();
 
@@ -205,7 +207,8 @@ class TicketsModel extends ListModel
 				$query->where('public = 1');
 			}
 
-			if (Factory::getApplication() instanceof SiteApplication) {
+			// Outside of the back end only tickets of own events, own tickets or hosted events are visible
+			if (!Factory::getApplication()->isClient('administrator')) {
 				$query->where('(e.created_by = ' . (int)$user->id . ' or a.user_id = ' . (int)$user->id . ' or h.user_id = ' . (int)$user->id . ')');
 			}
 		}

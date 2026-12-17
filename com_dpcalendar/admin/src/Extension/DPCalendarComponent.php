@@ -47,7 +47,7 @@ class DPCalendarComponent extends MVCComponent implements
 	public function boot(ContainerInterface $container): void
 	{
 		// Register the file itself for lazy class loading
-		// @phpstan-ignore-next-line
+		// @phpstan-ignore staticMethod.deprecated (legacy route helper for third party code)
 		\JLoader::register('DPCalendarHelperRoute', JPATH_SITE . '/components/com_dpcalendar/helpers/route.php');
 
 		require_once JPATH_ADMINISTRATOR . '/components/com_dpcalendar/vendor/autoload.php';

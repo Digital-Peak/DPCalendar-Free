@@ -20,6 +20,7 @@ use DigitalPeak\Component\DPCalendar\Administrator\Translator\Translator;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\SiteApplication;
+use Joomla\CMS\Document\HtmlDocument as JoomlaHtmlDocument;
 use Joomla\CMS\Document\RawDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -155,7 +156,6 @@ class BaseView extends HtmlView
 			return;
 		}
 
-		// @phpstan-ignore-next-line
 		if ($errors = $this->getErrors()) {
 			throw new \Exception(implode("\n", $errors), 500);
 		}
@@ -231,8 +231,11 @@ class BaseView extends HtmlView
 	 */
 	protected function addToolbar(): void
 	{
-		// @phpstan-ignore-next-line
-		$toolbar = Toolbar::getInstance('toolbar');
+		$document = $this->getDocument();
+		$toolbar  = $document instanceof JoomlaHtmlDocument ? $document->getToolbar() : null;
+		if (!$toolbar instanceof Toolbar) {
+			return;
+		}
 
 		if ($this->getModel() instanceof AdminModel) {
 			$toolbar->inlinehelp();

@@ -1771,12 +1771,6 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
-		<field name="bookingsys_new_booking_mail" type="editor" default="COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_BODY" filter="\Joomla\CMS\Component\ComponentHelper::filterText"
-			label="COM_DPCALENDAR_FIELD_CONFIG_BOOKINGSYS_NEW_MAIL_TEXT_LABEL"
-			description="COM_DPCALENDAR_FIELD_CONFIG_BOOKINGSYS_NEW_MAIL_TEXT_DESC"/>
-		<field name="bookingsys_paid_booking_mail" type="editor" default="COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_PAYED_BODY" filter="\Joomla\CMS\Component\ComponentHelper::filterText"
-			label="COM_DPCALENDAR_FIELD_CONFIG_BOOKINGSYS_PAID_MAIL_TEXT_LABEL"
-			description="COM_DPCALENDAR_FIELD_CONFIG_BOOKINGSYS_PAID_MAIL_TEXT_DESC"/>
 		<field name="ordertext" type="editor" filter="\Joomla\CMS\Component\ComponentHelper::filterText" default="COM_DPCALENDAR_FIELD_CONFIG_BOOKINGSYS_ORDER_TEXT"
 			label="COM_DPCALENDAR_FIELD_CONFIG_BOOKINGSYS_ORDER_TEXT_LABEL"
 			description="COM_DPCALENDAR_FIELD_CONFIG_BOOKINGSYS_ORDER_TEXT_DESC"/>

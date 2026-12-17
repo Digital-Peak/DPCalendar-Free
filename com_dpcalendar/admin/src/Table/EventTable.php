@@ -484,7 +484,6 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 			$cal = Reader::read(implode(PHP_EOL, $text));
 			$cal = $cal->expand(new \DateTime($start->modify('-2 days')->format('Ymd')), $untilDate ?: new \DateTime('2038-01-01'));
 
-			// @phpstan-ignore-next-line
 			foreach ($cal->VEVENT ?? [] as $vevent) {
 				$startDate = DPCalendarHelper::getDate($vevent->DTSTART->getDateTime()->format('U'), (bool)$this->all_day);
 				$endDate   = DPCalendarHelper::getDate($vevent->DTEND->getDateTime()->format('U'), (bool)$this->all_day);
@@ -611,14 +610,14 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 	public function check(): bool
 	{
 		if (!$this->start_date || InputFilter::checkAttribute(['start_date', $this->start_date])) {
-			// @phpstan-ignore-next-line
+			// @phpstan-ignore method.deprecated (AdminModel reads the table error on Joomla 5 and 6)
 			$this->setError(Text::_('COM_DPCALENDAR_ERR_TABLES_PROVIDE_START_DATE'));
 
 			return false;
 		}
 
 		if (!$this->end_date || InputFilter::checkAttribute(['end_date', $this->end_date])) {
-			// @phpstan-ignore-next-line
+			// @phpstan-ignore method.deprecated (AdminModel reads the table error on Joomla 5 and 6)
 			$this->setError(Text::_('COM_DPCALENDAR_ERR_TABLES_PROVIDE_END_DATE'));
 
 			return false;
@@ -629,7 +628,7 @@ class EventTable extends BasicTable implements TaggableTableInterface, Versionab
 
 		// Check for valid name
 		if (!$this->title || trim($this->title) === '') {
-			// @phpstan-ignore-next-line
+			// @phpstan-ignore method.deprecated (AdminModel reads the table error on Joomla 5 and 6)
 			$this->setError(Text::_('COM_DPCALENDAR_ERR_TABLES_TITLE') . ' [' . $this->catid . ']');
 
 			return false;

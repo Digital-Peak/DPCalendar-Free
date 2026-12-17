@@ -149,7 +149,6 @@ trait CalendarViewTrait
 			return;
 		}
 
-		// @phpstan-ignore-next-line
 		$calendar->event = new \stdClass();
 
 		// For some plugins

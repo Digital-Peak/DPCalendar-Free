@@ -79,6 +79,15 @@ class EventsController extends ApiController
 
 		$this->modelState->set('filter.state', \array_key_exists('state', $apiFilterInfo) ? explode(',', (string)$apiFilterInfo['state']) : [1]);
 
+		$user = $this->app->getIdentity();
+		if (!$user || (!$user->authorise('core.edit.state', 'com_dpcalendar') && !$user->authorise('core.edit', 'com_dpcalendar'))) {
+			// Limit to published for people who can't edit or edit.state
+			$this->modelState->set('filter.state', [1, 3]);
+
+			// Filter by publish up and down dates
+			$this->modelState->set('filter.publish_date', true);
+		}
+
 		return parent::displayList();
 	}
 }

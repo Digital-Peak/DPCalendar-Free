@@ -45,7 +45,7 @@ class DpcfieldsField extends ListField
 
 		if ((string)$this->element['only_custom_fields'] === '' || (string)$this->element['only_custom_fields'] === '0') {
 			try {
-				// @phpstan-ignore-next-line
+				// @phpstan-ignore staticMethod.deprecated (the form is shared through the Form::getInstance() cache)
 				$form = Form::getInstance($component . '.' . $section, $section, ['control' => 'jform']);
 				foreach ($form->getFieldset() as $field) {
 					// Ignore spacers

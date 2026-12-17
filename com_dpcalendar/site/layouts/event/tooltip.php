@@ -56,7 +56,7 @@ try {
 	$event->text = $event->description ?: '';
 	Factory::getContainer()->get(DispatcherInterface::class)->dispatch('onContentPrepare', new ContentPrepareEvent('onContentPrepare', ['context' => 'com_dpcalendar.event', 'subject' => $event, 'params' => $event->params, 'page' => 0]));
 	$event->description = $event->text;
-} catch (\Throwable) {
+} catch (Throwable) {
 }
 ?>
 <div class="dp-event-tooltip">
@@ -104,7 +104,6 @@ try {
 					'block.icon',
 					[
 						'icon'  => Icon::LOCK,
-						// @phpstan-ignore-next-line
 						'title' => Text::sprintf('COM_DPCALENDAR_VIEW_EVENT_CHECKED_OUT_BY', DPCalendarHelper::getUser((int)$event->checked_out)->name)
 					]
 				); ?>

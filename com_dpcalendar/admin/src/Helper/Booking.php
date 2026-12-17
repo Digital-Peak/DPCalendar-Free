@@ -257,7 +257,6 @@ class Booking
 
 	public static function openForCancel(\stdClass $booking, array $states = [1, 4, 8, 10]): bool
 	{
-		// @phpstan-ignore-next-line
 		if (DPCalendarHelper::getUser()->authorise('dpcalendar.admin.book', 'com_dpcalendar')) {
 			return true;
 		}
@@ -403,7 +402,6 @@ class Booking
 			}
 		}
 
-		// @phpstan-ignore-next-line
 		$userGroups = Access::getGroupsByUser(DPCalendarHelper::getUser()->id);
 		$basePrice  = $discountedPrice;
 		if ($event->user_discount instanceof \stdClass && $userGroupKey !== '-1') {

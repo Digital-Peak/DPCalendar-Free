@@ -125,7 +125,7 @@ class HtmlView extends BaseView
 			foreach (array_keys(array_filter((array)$exdates->__get('value'))) as $index => $key) {
 				// Set it per value
 				try {
-					// @phpstan-ignore-next-line
+					// @phpstan-ignore staticMethod.deprecated (the subform field reads this instance from the Form::getInstance() cache)
 					$form = Form::getInstance('subform.' . $key, '');
 					$form->setFieldAttribute('date', 'format', $this->params->get('event_form_date_format', 'd.m.Y'));
 				} catch (\InvalidArgumentException) {
@@ -134,7 +134,7 @@ class HtmlView extends BaseView
 
 				// Set it per index
 				try {
-					// @phpstan-ignore-next-line
+					// @phpstan-ignore staticMethod.deprecated (the subform field reads this instance from the Form::getInstance() cache)
 					$form = Form::getInstance('subform.exdates' . $index, '');
 					$form->setFieldAttribute('date', 'format', $this->params->get('event_form_date_format', 'd.m.Y'));
 				} catch (\InvalidArgumentException) {

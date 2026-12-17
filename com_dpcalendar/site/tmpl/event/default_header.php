@@ -103,7 +103,6 @@ $this->translator->translateJS('COM_DPCALENDAR_CONFIRM_DELETE');
 	<?php if ($event->params->get('access-edit')) { ?>
 		<?php if ($event->checked_out && $this->user->id != $event->checked_out) { ?>
 			<?php $this->app->enqueueMessage(
-				// @phpstan-ignore-next-line
 				Text::sprintf('COM_DPCALENDAR_VIEW_EVENT_CHECKED_OUT_BY', DPCalendarHelper::getUser((int)$event->checked_out)->name),
 				'warning'
 			); ?>

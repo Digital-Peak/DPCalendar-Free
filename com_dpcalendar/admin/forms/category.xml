@@ -26,7 +26,7 @@
 					</field>
 					<field name="groups" type="usergrouplist" multiple="true" layout="joomla.form.field.list-fancy-select"
 						label="COM_DPCALENDAR_FIELD_CONFIG_COMPONENT_NOTIFICATION_GROUPS"/>
-					<field name="author" type="list" default="0"
+					<field name="author" type="list" default="0" showon="action:com_dpcalendar.event.update,com_dpcalendar.event.delete"
 						label="COM_DPCALENDAR_FIELD_CONFIG_COMPONENT_NOTIFICATION_AUTHOR">
 						<option value="0">JNO</option>
 						<option value="1">COM_DPCALENDAR_FIELD_CONFIG_COMPONENT_NOTIFICATION_AUTHOR_DIFFERENT_USER</option>

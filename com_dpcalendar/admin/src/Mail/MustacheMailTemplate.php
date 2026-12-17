@@ -13,7 +13,6 @@ use DigitalPeak\Component\DPCalendar\Administrator\Event\AfterSendMailEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Event\BeforeSendMailEvent;
 use DigitalPeak\Component\DPCalendar\Administrator\Helper\DPCalendarHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Mail\Exception\MailDisabledException;
 use Joomla\CMS\Mail\Mail;
@@ -51,19 +50,11 @@ class MustacheMailTemplate extends MailTemplate
 	{
 		$this->dispatcher->dispatch('onDPCalendarBeforeSendMail', new BeforeSendMailEvent('onDPCalendarBeforeSendMail', ['context' => $this->template_id, 'mailer' => $this->getMailerInstance(), 'data' => $this->data]));
 
-		$config    = ComponentHelper::getParams('com_mails');
-		$mailStyle = $config->get('mail_style');
-		if ($mailStyle !== 'html') {
-			$config->set('mail_style', 'html');
-		}
-
 		$success = true;
 		try {
 			$success = parent::send();
 		} catch (MailDisabledException) {
 		} finally {
-			$config->set('mail_style', $mailStyle);
-
 			if ($cleanup) {
 				$this->cleanupAttachments();
 			}
@@ -89,7 +80,6 @@ class MustacheMailTemplate extends MailTemplate
 		return $this->template_id;
 	}
 
-	// @phpstan-ignore-next-line
 	public function getTemplateData($plain = false): array
 	{
 		return $plain ? $this->plain_data : $this->data;

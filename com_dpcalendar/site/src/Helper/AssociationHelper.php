@@ -31,7 +31,6 @@ abstract class AssociationHelper extends CategoryAssociationHelper
 		}
 
 		if ($view === 'event' && $id) {
-			// @phpstan-ignore-next-line
 			$user      = DPCalendarHelper::getUser();
 			$groups    = implode(',', $user->getAuthorisedViewLevels());
 			$db        = Factory::getContainer()->get(DatabaseInterface::class);
@@ -81,7 +80,6 @@ abstract class AssociationHelper extends CategoryAssociationHelper
 		$return = [];
 
 		if ($associations = self::getAssociations($id, 'event')) {
-			// @phpstan-ignore-next-line
 			$levels    = DPCalendarHelper::getUser()->getAuthorisedViewLevels();
 			$languages = LanguageHelper::getLanguages();
 

@@ -9,10 +9,13 @@ namespace DigitalPeak\Component\DPCalendar\Api\View\Locations;
 
 \defined('_JEXEC') or die;
 
+use DigitalPeak\Component\DPCalendar\Administrator\Model\LocationModel;
 use DigitalPeak\Component\DPCalendar\Api\Serializer\DPCalendar;
 use Joomla\CMS\Event\Content\ContentPrepareEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\View\JsonApiView as BaseApiView;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Router\Exception\RouteNotFoundException;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 
 class JsonapiView extends BaseApiView
@@ -107,7 +110,37 @@ class JsonapiView extends BaseApiView
 			$this->fieldsToRenderItem[] = $field->name;
 		}
 
-		return parent::displayItem();
+		if ($item === null) {
+			/** @var LocationModel $model */
+			$model = $this->getModel();
+			$item  = $model->getItem();
+			if (!$item instanceof \stdClass || !$this->canView($item)) {
+				throw new RouteNotFoundException('Item does not exist');
+			}
+
+			$item = $this->prepareItem($item);
+		}
+
+		return parent::displayItem($item);
+	}
+
+	/**
+	 * Checks if the current user is allowed to see the given location, the same restrictions as on the list apply.
+	 */
+	private function canView(\stdClass $item): bool
+	{
+		$user = Factory::getApplication()->getIdentity();
+		if (!$user) {
+			return false;
+		}
+
+		// Editors and the author can see the location in any state
+		if ($user->authorise('core.edit.state', 'com_dpcalendar') || $user->authorise('core.edit', 'com_dpcalendar')
+			|| (!$user->guest && $item->created_by == $user->id)) {
+			return true;
+		}
+
+		return (int)$item->state === 1;
 	}
 
 	/**

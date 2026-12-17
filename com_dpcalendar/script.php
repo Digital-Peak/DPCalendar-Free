@@ -60,57 +60,57 @@ class Com_DPCalendarInstallerScript extends InstallerScript implements DatabaseA
 		if (version_compare($version, '10.9.0', '<')) {
 			$this->run(
 				"INSERT INTO #__mail_templates (`template_id`, `extension`, `language`, `subject`, `body`, `htmlbody`, `attachments`, `params`) VALUES
-('com_dpcalendar.event.create', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_CREATE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_CREATE_BODY', '', ''),
-('com_dpcalendar.event.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_BODY', '', ''),
-('com_dpcalendar.event.update.ticket', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_TICKET_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_TICKET_BODY', '', ''),
-('com_dpcalendar.event.delete', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_DELETE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_DELETE_BODY', '', ''),
-('com_dpcalendar.event.author.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_UPDATE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_UPDATE_BODY', '', ''),
-('com_dpcalendar.event.author.delete', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_DELETE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_DELETE_BODY', '', ''),
+('com_dpcalendar.event.create', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_CREATE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_CREATE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_CREATE_BODY', '', ''),
+('com_dpcalendar.event.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_BODY', '', ''),
+('com_dpcalendar.event.update.ticket', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_TICKET_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_TICKET_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_UPDATE_TICKET_BODY', '', ''),
+('com_dpcalendar.event.delete', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_DELETE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_DELETE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_DELETE_BODY', '', ''),
+('com_dpcalendar.event.author.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_UPDATE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_UPDATE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_UPDATE_BODY', '', ''),
+('com_dpcalendar.event.author.delete', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_DELETE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_DELETE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_AUTHOR_DELETE_BODY', '', ''),
 ('com_dpcalendar.event.ticketholders', 'com_dpcalendar', '', '{{{subject}}}', '', '{{{body}}}', '', ''),
-('com_dpcalendar.booking.create', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_CREATE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_CREATE_BODY', '', ''),
-('com_dpcalendar.booking.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_UPDATE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_UPDATE_BODY', '', ''),
-('com_dpcalendar.booking.delete', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_DELETE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_DELETE_BODY', '', ''),
-('com_dpcalendar.booking.invoice', 'com_dpcalendar', '', 'COM_DPCALENDAR_BOOK_NOTIFICATION_SEND_SUBJECT', '', 'COM_DPCALENDAR_BOOK_NOTIFICATION_SEND_BODY', '', ''),
-('com_dpcalendar.booking.user.new', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_BODY', '', ''),
-('com_dpcalendar.booking.user.pay', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_PAYED_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_PAYED_BODY', '', ''),
-('com_dpcalendar.booking.user.wait', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_WAITING_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_WAITING_BODY', '', ''),
-('com_dpcalendar.booking.user.invite', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_INVITE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_INVITE_BODY', '', ''),
-('com_dpcalendar.ticket.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_TICKET_UPDATE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_TICKET_UPDATE_BODY', '', ''),
-('com_dpcalendar.ticket.checkin', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_TICKET_CHECKED_IN_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_TICKET_CHECKED_IN_BODY', '', ''),
-('com_dpcalendar.ticket.receipt', 'com_dpcalendar', '', 'COM_DPCALENDAR_TICKET_NOTIFICATION_SEND_SUBJECT', '', 'COM_DPCALENDAR_TICKET_NOTIFICATION_SEND_BODY', '', ''),
-('com_dpcalendar.location.create', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_CREATE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_CREATE_BODY', '', ''),
-('com_dpcalendar.location.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_UPDATE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_UPDATE_BODY', '', ''),
-('com_dpcalendar.location.delete', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_DELETE_SUBJECT', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_DELETE_BODY', '', '')
+('com_dpcalendar.booking.create', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_CREATE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_CREATE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_CREATE_BODY', '', ''),
+('com_dpcalendar.booking.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_UPDATE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_UPDATE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_UPDATE_BODY', '', ''),
+('com_dpcalendar.booking.delete', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_DELETE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_DELETE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_BOOKING_DELETE_BODY', '', ''),
+('com_dpcalendar.booking.invoice', 'com_dpcalendar', '', 'COM_DPCALENDAR_BOOK_NOTIFICATION_SEND_SUBJECT', 'COM_DPCALENDAR_BOOK_NOTIFICATION_SEND_BODY_PLAIN', 'COM_DPCALENDAR_BOOK_NOTIFICATION_SEND_BODY', '', ''),
+('com_dpcalendar.booking.user.new', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_BODY', '', ''),
+('com_dpcalendar.booking.user.pay', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_PAYED_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_PAYED_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_PAYED_BODY', '', ''),
+('com_dpcalendar.booking.user.wait', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_WAITING_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_WAITING_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_WAITING_BODY', '', ''),
+('com_dpcalendar.booking.user.invite', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_INVITE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_INVITE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_EVENT_BOOK_USER_INVITE_BODY', '', ''),
+('com_dpcalendar.ticket.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_TICKET_UPDATE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_TICKET_UPDATE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_TICKET_UPDATE_BODY', '', ''),
+('com_dpcalendar.ticket.checkin', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_TICKET_CHECKED_IN_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_TICKET_CHECKED_IN_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_TICKET_CHECKED_IN_BODY', '', ''),
+('com_dpcalendar.ticket.receipt', 'com_dpcalendar', '', 'COM_DPCALENDAR_TICKET_NOTIFICATION_SEND_SUBJECT', 'COM_DPCALENDAR_TICKET_NOTIFICATION_SEND_BODY_PLAIN', 'COM_DPCALENDAR_TICKET_NOTIFICATION_SEND_BODY', '', ''),
+('com_dpcalendar.location.create', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_CREATE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_CREATE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_CREATE_BODY', '', ''),
+('com_dpcalendar.location.update', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_UPDATE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_UPDATE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_UPDATE_BODY', '', ''),
+('com_dpcalendar.location.delete', 'com_dpcalendar', '', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_DELETE_SUBJECT', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_DELETE_BODY_PLAIN', 'COM_DPCALENDAR_NOTIFICATION_LOCATION_DELETE_BODY', '', '')
 ON DUPLICATE KEY UPDATE
-`subject` = VALUES(`subject`), `htmlbody` = VALUES(`htmlbody`)"
+`subject` = VALUES(`subject`), `body` = VALUES(`body`), `htmlbody` = VALUES(`htmlbody`)"
 			);
 
 			if (file_exists(JPATH_PLUGINS . '/dpcalendarpay/manual/manual.xml')) {
 				$this->run(
 					"INSERT INTO #__mail_templates (`template_id`, `extension`, `language`, `subject`, `body`, `htmlbody`, `attachments`, `params`) VALUES
-('plg_dpcalendarpay_manual.invoice', 'plg_dpcalendarpay_manual', '', 'PLG_DPCALENDARPAY_MANUAL_INVOICE_SUBJECT_TEXT', '', 'PLG_DPCALENDARPAY_MANUAL_INVOICE_MESSAGE_TEXT', '', '')
+('plg_dpcalendarpay_manual.invoice', 'plg_dpcalendarpay_manual', '', 'PLG_DPCALENDARPAY_MANUAL_INVOICE_SUBJECT_TEXT', 'PLG_DPCALENDARPAY_MANUAL_INVOICE_MESSAGE_TEXT_PLAIN', 'PLG_DPCALENDARPAY_MANUAL_INVOICE_MESSAGE_TEXT', '', '')
 ON DUPLICATE KEY UPDATE
-`subject` = VALUES(`subject`), `htmlbody` = VALUES(`htmlbody`)"
+`subject` = VALUES(`subject`), `body` = VALUES(`body`), `htmlbody` = VALUES(`htmlbody`)"
 				);
 			}
 
 			if (file_exists(JPATH_PLUGINS . '/dpcalendarpay/qr/qr.xml')) {
 				$this->run(
 					"INSERT INTO #__mail_templates (`template_id`, `extension`, `language`, `subject`, `body`, `htmlbody`, `attachments`, `params`) VALUES
-('plg_dpcalendarpay_qr.invoice.imageqr', 'plg_dpcalendarpay_qr', '', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_IMAGEQR_INVOICE_SUBJECT_TEXT', '', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_IMAGEQR_INVOICE_MESSAGE_TEXT', '', ''),
-('plg_dpcalendarpay_qr.invoice.swissqr', 'plg_dpcalendarpay_qr', '', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_SWISSQR_INVOICE_SUBJECT_TEXT', '', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_SWISSQR_INVOICE_MESSAGE_TEXT', '', '')
+('plg_dpcalendarpay_qr.invoice.imageqr', 'plg_dpcalendarpay_qr', '', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_IMAGEQR_INVOICE_SUBJECT_TEXT', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_IMAGEQR_INVOICE_MESSAGE_TEXT_PLAIN', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_IMAGEQR_INVOICE_MESSAGE_TEXT', '', ''),
+('plg_dpcalendarpay_qr.invoice.swissqr', 'plg_dpcalendarpay_qr', '', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_SWISSQR_INVOICE_SUBJECT_TEXT', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_SWISSQR_INVOICE_MESSAGE_TEXT_PLAIN', 'PLG_DPCALENDARPAY_QR_PAYMENT_PROVIDER_TYPE_SWISSQR_INVOICE_MESSAGE_TEXT', '', '')
 ON DUPLICATE KEY UPDATE
-`subject` = VALUES(`subject`), `htmlbody` = VALUES(`htmlbody`)"
+`subject` = VALUES(`subject`), `body` = VALUES(`body`), `htmlbody` = VALUES(`htmlbody`)"
 				);
 			}
 
 			if (file_exists(JPATH_PLUGINS . '/task/dpcalendar/dpcalendar.xml')) {
 				$this->run(
 					"INSERT INTO #__mail_templates (`template_id`, `extension`, `language`, `subject`, `body`, `htmlbody`, `attachments`, `params`) VALUES
-('plg_task_dpcalendar.event.reminder.attendee', 'plg_task_dpcalendar', '', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_ATTENDEE_MAIL_SUBJECT_CONTENT', '', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_ATTENDEE_MAIL_MESSAGE_CONTENT', '', ''),
-('plg_task_dpcalendar.event.reminder.author', 'plg_task_dpcalendar', '', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_AUTHOR_MAIL_SUBJECT_CONTENT', '', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_AUTHOR_MAIL_MESSAGE_CONTENT', '', '')
+('plg_task_dpcalendar.event.reminder.attendee', 'plg_task_dpcalendar', '', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_ATTENDEE_MAIL_SUBJECT_CONTENT', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_ATTENDEE_MAIL_MESSAGE_CONTENT_PLAIN', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_ATTENDEE_MAIL_MESSAGE_CONTENT', '', ''),
+('plg_task_dpcalendar.event.reminder.author', 'plg_task_dpcalendar', '', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_AUTHOR_MAIL_SUBJECT_CONTENT', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_AUTHOR_MAIL_MESSAGE_CONTENT_PLAIN', 'PLG_TASK_DPCALENDAR_TASK_EVENT_REMINDERS_AUTHOR_MAIL_MESSAGE_CONTENT', '', '')
 ON DUPLICATE KEY UPDATE
-`subject` = VALUES(`subject`), `htmlbody` = VALUES(`htmlbody`)"
+`subject` = VALUES(`subject`), `body` = VALUES(`body`), `htmlbody` = VALUES(`htmlbody`)"
 				);
 			}
 
@@ -207,6 +207,14 @@ ON DUPLICATE KEY UPDATE
 			);
 			$this->run(
 				"UPDATE #__dpcalendar_extcalendars SET params = replace(params, 'client-secret', 'client_secret') WHERE plugin = 'google'"
+			);
+		}
+
+		if (version_compare($version, '11.1.0', '<')) {
+			// Set the plain text body for the default mail templates of DPCalendar and its plugins
+			$this->run(
+				"UPDATE #__mail_templates SET `body` = CONCAT(`htmlbody`, '_PLAIN')
+				WHERE `extension` LIKE '%dpcalendar%' AND `language` = '' AND `body` = '' AND `htmlbody` REGEXP '^(COM|PLG)_[A-Z_]+$'"
 			);
 		}
 	}

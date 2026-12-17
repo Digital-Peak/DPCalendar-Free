@@ -86,7 +86,7 @@ $this->translator->translateJS('COM_DPCALENDAR_VIEW_BOOKINGFORM_TICKETS_OVERBOOK
 							<?php } else { ?>
 								<select name="<?php echo $name; ?>" class="dp-select dp-select_plain">
 									<?php for ($i = 0; $i <= min($price->limit, $instance->ticket_count); $i++) { ?>
-										<?php $selected = ($instance->prices instanceof \stdClass ? count(get_object_vars($instance->prices)) : 0) === 1 && $i === 1 && $instance->id == $this->event->id ? 'selected="selected"' : ''; ?>
+										<?php $selected = ($instance->prices instanceof stdClass ? \count(get_object_vars($instance->prices)) : 0) === 1 && $i === 1 && $instance->id == $this->event->id ? 'selected="selected"' : ''; ?>
 										<?php $selected = !empty($this->selection[$instance->id]) && !empty($this->selection[$instance->id]['tickets']) && $this->selection[$instance->id]['tickets'][$key] && $this->selection[$instance->id]['tickets'][$key] == $i ? 'selected="selected"' : $selected; ?>
 										<option value="<?php echo $i; ?>"<?php echo $selected; ?>><?php echo $i; ?></option>
 									<?php } ?>
@@ -123,13 +123,15 @@ $this->translator->translateJS('COM_DPCALENDAR_VIEW_BOOKINGFORM_TICKETS_OVERBOOK
 								<?php echo $option->label . ($this->params->get('booking_form_show_option_description', 0) ? ' ' . $option->description : '') ; ?>
 							</td>
 							<td class="dp-option__price dp-table__cell dp-table__cell_right" data-column="<?php echo $this->translate('COM_DPCALENDAR_FIELD_PRICES_PRICE_LABEL'); ?>">
-								<?php echo DPCalendarHelper::renderPrice($option->value); ?>
+								<?php if (!empty($option->value)) { ?>
+									<?php echo DPCalendarHelper::renderPrice($option->value); ?>
+								<?php } ?>
 							</td>
 							<td class="dp-option__amount" data-column="<?php echo $this->translate('COM_DPCALENDAR_BOOKING_FIELD_AMOUNT_LABEL'); ?>">
 								<?php $name = $this->form->getFormControl() . '[event_id][' . $instance->id . '][options][' . $key . ']'; ?>
 								<select name="<?php echo $name; ?>" class="dp-select dp-select_plain">
 									<?php for ($i = $option->min_amount; $i <= $option->amount; $i++) { ?>
-										<?php $selected = !empty($this->selection[$instance->id]) && !empty($this->selection[$instance->id]['tickets']) &&$this->selection[$instance->id]['options'][$key] && $this->selection[$instance->id]['options'][$key] == $i ? 'selected="selected"' : ''; ?>
+										<?php $selected = !empty($this->selection[$instance->id]) && !empty($this->selection[$instance->id]['tickets']) && $this->selection[$instance->id]['options'][$key] && $this->selection[$instance->id]['options'][$key] == $i ? 'selected="selected"' : ''; ?>
 										<option value="<?php echo $i; ?>"<?php echo $selected; ?>><?php echo $i; ?></option>
 									<?php } ?>
 								</select>
@@ -139,7 +141,7 @@ $this->translator->translateJS('COM_DPCALENDAR_VIEW_BOOKINGFORM_TICKETS_OVERBOOK
 								<div class="dp-price__info dp-price_hidden">
 									<?php echo $this->layoutHelper->renderLayout('block.icon', ['icon' => Icon::INFO]); ?>
 								</div>
-								<div class="dp-price__live"><?php echo DPCalendarHelper::renderPrice('0.00'); ?></div>
+								<div class="dp-price__live" data-price="0"><?php echo DPCalendarHelper::renderPrice('0.00'); ?></div>
 								<div class="dp-price__original dp-price_hidden"></div>
 							</td>
 						</tr>

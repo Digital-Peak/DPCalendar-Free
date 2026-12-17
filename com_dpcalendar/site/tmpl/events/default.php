@@ -83,6 +83,7 @@ foreach ($this->items as $event) {
 	$eventData = [
 		'id'              => $event->id,
 		'title'           => $this->compactMode ? ' ' : htmlspecialchars_decode((string)$event->title),
+		'rawTitle'        => htmlspecialchars_decode((string)$event->title),
 		'start'           => $this->dateHelper->getDate($event->start_date, $event->all_day)->format($format, true),
 		'editable'        => $calendar && ($calendar->canEdit() || ($calendar->canEditOwn() && $event->created_by == $this->user->id)),
 		'backgroundColor' => '#' . $event->color,

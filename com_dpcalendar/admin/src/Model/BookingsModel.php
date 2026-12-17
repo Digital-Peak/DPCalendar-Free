@@ -274,10 +274,12 @@ class BookingsModel extends ListModel
 		}
 
 		$catId = 0;
-		// Get the category id for access check
-		if ($this->getState('filter.event_id')) {
+		// Get the calendar id for access check
+		// Only a single event can define the calendar, otherwise the access check is done on component level
+		$catEventIds = array_values(array_filter((array)$this->getState('filter.event_id')));
+		if (\count($catEventIds) === 1) {
 			$this->getDatabase()->setQuery(
-				'select catid from #__dpcalendar_events where id = ' . (int)$this->getState('filter.event_id')
+				'select catid from #__dpcalendar_events where id = ' . (int)$catEventIds[0]
 			);
 			$catId = $this->getDatabase()->loadRow();
 
@@ -286,9 +288,9 @@ class BookingsModel extends ListModel
 			}
 		}
 
-		// On front end if we are not an admin only bookings are visible where we are the author of the event
+		// Outside of the back end if we are not an admin only bookings are visible where we are the author of the event
 		if ($this->getState('filter.my', 0) != 1
-			&& Factory::getApplication() instanceof SiteApplication
+			&& !Factory::getApplication() instanceof AdministratorApplication
 			&& !$user->authorise('dpcalendar.admin.book', 'com_dpcalendar' . ($catId ? '.category.' . $catId : ''))
 			&& $this->getState('ignore.access') !== true
 		) {
